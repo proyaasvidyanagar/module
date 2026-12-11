@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174f37">
+  <title>Programme Documentation | Vidyanagar Proyaas</title>
+  <style>
+    :root{
+      --green-950:#123b2a;--green-900:#174f37;--green-800:#205c40;
+      --green-700:#2c7650;--green-600:#398c5f;--green-100:#eaf4ec;--green-50:#f5faf5;
+      --gold:#b99a52;--ink:#20382b;--muted:#6e8074;--line:#dce8de;--white:#fff;
+      --shadow:0 20px 60px rgba(24,70,46,.11);
+      --topbar-h:76px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(ellipse at 10% 10%,rgba(117,169,117,.14),transparent 34%),
+        radial-gradient(ellipse at 92% 88%,rgba(117,169,117,.13),transparent 32%),
+        #f3f8f3;
+    }
+    .topbar{
+      height:var(--topbar-h);padding:12px clamp(16px,4vw,40px);display:flex;
+      align-items:center;justify-content:space-between;gap:16px;
+      background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);
+      position:sticky;top:0;z-index:30;backdrop-filter:blur(14px)
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand img{width:46px;height:46px;object-fit:contain}
+    .brand-name{font-size:16px;font-weight:850;letter-spacing:-.03em;color:var(--green-950)}
+    .brand-sub{display:block;margin-top:3px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#829187}
+    .back{
+      text-decoration:none;color:var(--green-800);font-size:12px;font-weight:800;
+      border:1px solid var(--line);background:#fff;border-radius:999px;
+      padding:10px 16px;white-space:nowrap;transition:.15s;box-shadow:0 4px 12px rgba(23,79,55,.05)
+    }
+    .back:hover{background:var(--green-50);border-color:#b9d4bf;transform:translateY(-1px)}
+
+    main{
+      width:min(1140px,calc(100% - 32px));margin:28px auto 60px;
+      display:grid;grid-template-columns:310px minmax(0,1fr);gap:22px;align-items:start
+    }
+    .panel{
+      background:rgba(255,255,255,.97);border:1px solid var(--line);
+      border-radius:20px;box-shadow:var(--shadow);overflow:hidden
+    }
+    .panel::before{
+      content:"";display:block;height:4px;
+      background:linear-gradient(90deg,var(--green-900) 0 74%,var(--gold) 74% 100%)
+    }
+    .panel-head{
+      padding:18px 20px 14px;border-bottom:1px solid #edf2ed;
+      display:flex;align-items:center;justify-content:space-between;gap:10px
+    }
+    .panel-head h2{margin:0;font-size:15px;color:var(--green-950)}
+    .panel-head p{margin:3px 0 0;font-size:11px;color:var(--muted)}
+    .panel-body{padding:20px}
+
+    /* Sidebar Programme List */
+    .prog-list{display:flex;flex-direction:column;gap:8px}
+    .prog-btn{
+      width:100%;text-align:left;border:1px solid #e1ece3;background:#fff;
+      border-radius:13px;padding:12px 13px;cursor:pointer;font:inherit;transition:.15s;
+      display:flex;flex-direction:column;gap:5px
+    }
+    .prog-btn:hover{background:var(--green-50);border-color:#b9d4bf}
+    .prog-btn.active{background:var(--green-100);border-color:var(--green-700);box-shadow:0 6px 18px rgba(23,79,55,.08)}
+    .prog-btn strong{font-size:13px;color:var(--green-950)}
+    .status-pill{
+      display:inline-block;align-self:flex-start;font-size:9.5px;font-weight:900;
+      letter-spacing:.07em;text-transform:uppercase;padding:3px 8px;border-radius:999px;
+      background:var(--green-100);color:var(--green-900)
+    }
+    .status-pill.pending{background:#fff4df;color:#9a6715}
+    .status-pill.final{background:#174f37;color:#fff}
+
+    /* Detail Workspace */
+    .detail-stack{display:flex;flex-direction:column;gap:20px}
+    .meta-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+    .meta-card{
+      background:var(--green-50);border:1px solid #dfece1;border-radius:12px;padding:12px 14px
+    }
+    .meta-card small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#5c7564}
+    .meta-card b{display:block;font-size:14px;color:var(--green-950);margin-top:4px}
+    .overview-text{
+      background:#fbfdfb;border:1px solid #e3eee5;border-radius:12px;
+      padding:13px 15px;font-size:12.5px;line-height:1.6;color:var(--ink);margin-bottom:16px
+    }
+    .sub-heading{
+      font-size:10.5px;font-weight:900;letter-spacing:.10em;text-transform:uppercase;
+      color:#526b59;margin:14px 0 8px
+    }
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-bottom:14px}
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #edf2ed}
+    th{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:#526b59;background:var(--green-50)}
+
+    /* Chronological Log Box */
+    .log-stream{
+      max-height:340px;overflow-y:auto;border:1px solid #dce8de;border-radius:13px;
+      background:#fbfdfb;padding:14px;margin-bottom:16px
+    }
+    .log-entry{padding:10px 12px;border-left:3px solid var(--green-700);background:#fff;border-radius:0 10px 10px 0;margin-bottom:10px;box-shadow:0 2px 8px rgba(23,79,55,.04)}
+    .log-entry:last-child{margin-bottom:0}
+    .log-meta{font-size:11px;font-weight:850;color:var(--green-900);margin-bottom:4px}
+    .log-body{font-size:12.5px;line-height:1.55;color:var(--ink);white-space:pre-line}
+
+    .fields{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+    .field.full{grid-column:1/-1}
+    label{display:block;font-size:10px;font-weight:900;letter-spacing:.09em;color:#526b59;margin:0 0 6px;text-transform:uppercase}
+    input,textarea{
+      width:100%;border:1px solid #d8e4da;border-radius:10px;background:#fff;
+      padding:0 13px;color:#243d2c;font:inherit;font-size:13px;outline:none
+    }
+    input{height:44px}
+    textarea{min-height:92px;padding:11px 13px;resize:vertical;line-height:1.55}
+    input:focus,textarea:focus{border-color:#5b9a70;box-shadow:0 0 0 3px rgba(91,154,112,.13)}
+
+    .btn{
+      height:45px;padding:0 18px;border:0;border-radius:11px;color:#fff;
+      background:linear-gradient(105deg,#174f37,#2f8054);font:inherit;font-size:12.5px;
+      font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(31,102,65,.18);transition:.15s
+    }
+    .btn:hover:not(:disabled){transform:translateY(-1px)}
+    .btn:disabled{opacity:.55;cursor:not-allowed}
+    .btn.warn{background:linear-gradient(105deg,#7c2d23,#a84133)}
+    .btn.gold{background:linear-gradient(105deg,#8d6e28,#b99a52)}
+    .mini-btn{
+      border:1px solid var(--line);background:#fff;color:var(--green-800);
+      border-radius:8px;padding:6px 11px;font-size:11px;font-weight:800;cursor:pointer;text-decoration:none
+    }
+    .mini-btn:hover{background:var(--green-50)}
+
+    .admin-review-box{
+      margin-top:16px;padding:16px;border-radius:14px;
+      background:#fffaf0;border:1px solid #ebd7a8
+    }
+    .admin-review-box h3{margin:0 0 6px;font-size:14px;color:#6e5012}
+    .admin-review-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+
+    .sealed-banner{
+      padding:14px 16px;border-radius:12px;background:#edf7ef;border:1px solid #c5e2cb;
+      color:#174f37;font-size:12.5px;font-weight:750;line-height:1.6
+    }
+
+    .status{display:none;margin-top:12px;padding:11px 13px;border-radius:10px;font-size:12px;line-height:1.5}
+    .status.show{display:block}
+    .status.error{background:#fff0ee;color:#a33b30;border:1px solid #f4d4d0}
+    .status.ok{background:#edf7ef;color:#28613d;border:1px solid #d4e9d8}
+    .hint{font-size:12px;color:var(--muted);line-height:1.55}
+
+    @media(max-width:880px){
+      main{grid-template-columns:1fr}
+      .meta-grid,.fields{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Vidyanagar Proyaas logo" onerror="this.style.display='none'">
+      <div>
+        <div class="brand-name">Vidyanagar Proyaas</div>
+        <span class="brand-sub">Programme Documentation &amp; Reports</span>
+      </div>
+    </div>
+    <a class="back" href="Dashboard.html">← Return to Dashboard</a>
+  </header>
+
+  <main>
+    <!-- Left Sidebar: Assigned Programmes -->
+    <aside class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Assigned Programmes</h2>
+          <p id="accessRoleHint">Loading programmes…</p>
+        </div>
+        <button class="mini-btn" id="refreshListBtn" type="button">↻</button>
+      </div>
+      <div class="panel-body">
+        <div class="prog-list" id="assignedProgramList">
+          <div class="hint">Fetching your assigned programmes…</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace: Selected Programme Doc -->
+    <section class="detail-stack" id="docWorkspace">
+      <div class="panel" id="emptyStatePanel">
+        <div class="panel-body">
+          <p class="hint" id="emptyStateText">Select a programme from the left list to view its details, post chronological event updates, or submit the conclusion statement.</p>
+        </div>
+      </div>
+
+      <div id="activeDocContainer" hidden>
+        <!-- Card 1: Programme Metadata & Team -->
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-head">
+            <div>
+              <h2 id="docTitle">—</h2>
+              <p id="docSubtitle">Programme Overview, Schedule &amp; Team Roster</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="status-pill" id="docStatusBadge">Active</span>
+              <a class="mini-btn" id="openGoogleDocBtn" href="#" target="_blank" rel="noopener" hidden>Open Google Doc ↗</a>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="meta-grid">
+              <div class="meta-card">
+                <small>Total Estimated Cost</small>
+                <b id="metaEstimatedCost">₹ 0.00</b>
+              </div>
+              <div class="meta-card">
+                <small>Scheduled Dates / Venues</small>
+                <b id="metaScheduleCount">0 Locations</b>
+              </div>
+              <div class="meta-card">
+                <small>Financial Ledger Status</small>
+                <b id="metaLedgerStatus">Open</b>
+              </div>
+            </div>
+
+            <div class="sub-heading">Project Details &amp; Objectives</div>
+            <div class="overview-text" id="metaProjectDetails">—</div>
+
+            <div class="sub-heading">Date / Duration &amp; Place of Event</div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:40px">#</th>
+                    <th style="width:38%">Date / Duration</th>
+                    <th>Place of Event</th>
+                  </tr>
+                </thead>
+                <tbody id="metaScheduleBody"></tbody>
+              </table>
+            </div>
+
+            <div class="sub-heading">Assigned Team Leaders &amp; Work Distribution</div>
+            <div class="table-wrap" style="margin-bottom:0">
+              <table>
+                <thead>
+                  <tr>
+                    <th style="width:145px">Role</th>
+                    <th style="width:210px">Member Name</th>
+                    <th>Work Distribution</th>
+                  </tr>
+                </thead>
+                <tbody id="metaTeamBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Chronological Event Updates -->
+        <div class="panel" style="margin-bottom:20px">
+          <div class="panel-head">
+            <div>
+              <h2>Chronological Event Updates</h2>
+              <p>All field updates posted by assigned members are appended chronologically to the Google Doc.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="log-stream" id="chronologicalLogStream">
+              <div class="hint">No event updates posted yet.</div>
+            </div>
+
+            <form id="postUpdateForm">
+              <div class="fields">
+                <div class="field">
+                  <label for="updateEventDate">Activity / Event Date (Optional)</label>
+                  <input id="updateEventDate" type="date">
+                </div>
+                <div class="field full">
+                  <label for="updateNoteText">Event Update / Field Report *</label>
+                  <textarea id="updateNoteText" required placeholder="Describe activities completed, beneficiary participation, distribution details, or observations…"></textarea>
+                </div>
+              </div>
+              <button class="btn" id="postUpdateBtn" type="submit" style="margin-top:12px">Post Chronological Update to Doc</button>
+              <div class="status" id="postUpdateStatus"></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Card 3: Conclusion Statement & Admin Approval -->
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Final Conclusion Statement &amp; Admin Approval</h2>
+              <p>Submitted by any assigned member and approved by an Admin to seal the document for final print.</p>
+            </div>
+          </div>
+          <div class="panel-body">
+            <!-- Sealed State Banner -->
+            <div class="sealed-banner" id="sealedConclusionBanner" hidden>
+              <div id="sealedConclusionText" style="font-weight:400;color:#20382b;margin-bottom:10px;white-space:pre-line"></div>
+              <div id="sealedApprovalMeta"></div>
+            </div>
+
+            <!-- Member / Admin Conclusion Submission Form -->
+            <form id="conclusionForm">
+              <div class="field full">
+                <label for="conclusionTextarea">Conclusion Statement *</label>
+                <textarea id="conclusionTextarea" rows="5" required placeholder="Summarize overall event outcomes, total beneficiaries served, key achievements, and closing remarks…"></textarea>
+              </div>
+              <button class="btn gold" id="submitConclusionBtn" type="submit" style="margin-top:12px">Submit Conclusion for Admin Approval</button>
+              <div class="status" id="conclusionStatus"></div>
+            </form>
+
+            <!-- Admin Review & Approval Panel -->
+            <div class="admin-review-box" id="adminReviewPanel" hidden>
+              <h3>Admin Approval Required</h3>
+              <p class="hint" id="pendingSubmitterInfo" style="margin:0 0 8px"></p>
+              <div class="field full">
+                <label for="adminReviewRemarks">Admin Remarks (Optional — shown if returned for revision)</label>
+                <input id="adminReviewRemarks" type="text" placeholder="e.g. Please include total beneficiary count before final approval">
+              </div>
+              <div class="admin-review-actions">
+                <button class="btn" id="approveConclusionBtn" type="button">✓ Approve &amp; Seal Document (Closed &amp; Final)</button>
+                <button class="btn warn" id="rejectConclusionBtn" type="button">↩ Return for Revision</button>
+              </div>
+              <div class="status" id="reviewStatus"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const API_URL = "https://script.google.com/macros/s/AKfycbzOn9PfeygrWPBrgbrh2oI85vpIfzK75CRcWKnoMFM2fYaMScvnN39Pw2R_uPtEM3h4VA/exec";
+  const token = sessionStorage.getItem("vp_session");
+  const $ = id => document.getElementById(id);
+
+  if (!token) {
+    location.replace("Index.html");
+    return;
+  }
+
+  let selectedProgram = "";
+  let isUserAdmin = false;
+
+  function money(n) {
+    return "₹ " + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function showStatus(id, msg, kind) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "status show " + (kind || "");
+  }
+
+  async function api(action, data = {}) {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, token, ...data })
+    });
+    if (!r.ok) throw new Error("Server HTTP error (" + r.status + ").");
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.message || "Request failed.");
+    return j;
+  }
+
+  function statusPillClass(docStatus) {
+    if (docStatus === "Closed & Final") return "status-pill final";
+    if (docStatus === "Conclusion Pending Approval") return "status-pill pending";
+    return "status-pill";
+  }
+
+  async function loadProgramList() {
+    const listEl = $("assignedProgramList");
+    listEl.innerHTML = '<div class="hint">Loading programmes…</div>';
+    try {
+      const res = await api("getAssignedProgramDocs");
+      isUserAdmin = Boolean(res.isAdmin);
+      const items = Array.isArray(res.programs) ? res.programs : [];
+
+      $("accessRoleHint").textContent = isUserAdmin
+        ? `Admin Access · ${items.length} programme(s)`
+        : `Assigned Programmes · ${items.length}`;
+
+      if (!items.length) {
+        listEl.innerHTML = '<div class="hint">No programmes are currently assigned to your account.</div>';
+        $("emptyStateText").textContent = "You have no assigned programmes yet. Contact an Admin to be added to a programme team.";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "prog-btn" + (item.program === selectedProgram ? " active" : "");
+        btn.innerHTML = `
+          <strong>${escapeHtml(item.program)}</strong>
+          <span class="${statusPillClass(item.docStatus)}">${escapeHtml(item.docStatus)}</span>
+        `;
+        btn.addEventListener("click", () => selectProgram(item.program));
+        listEl.appendChild(btn);
+      });
+
+      if (!selectedProgram && items.length) {
+        selectProgram(items[0].program);
+      }
+    } catch (err) {
+      listEl.innerHTML = `<div class="hint" style="color:#a33b30">${escapeHtml(err.message)}</div>`;
+      if (/session|expired/i.test(err.message)) {
+        sessionStorage.clear();
+        location.replace("Index.html");
+      }
+    }
+  }
+
+  function renderLogEntries(rawText) {
+    const container = $("chronologicalLogStream");
+    const text = String(rawText || "").trim();
+    if (!text) {
+      container.innerHTML = '<div class="hint">No chronological event updates have been posted yet.</div>';
+      return;
+    }
+
+    const lines = text.split(/\r?\n/);
+    const blocks = [];
+    let current = null;
+
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      if (/^\[.+\]$/.test(trimmed)) {
+        if (current) blocks.push(current);
+        current = { meta: trimmed.replace(/^\[|\]$/g, ""), body: [] };
+      } else {
+        if (!current) current = { meta: "Event Update", body: [] };
+        current.body.push(trimmed);
+      }
+    });
+    if (current) blocks.push(current);
+
+    container.innerHTML = blocks.map(b => `
+      <div class="log-entry">
+        <div class="log-meta">${escapeHtml(b.meta)}</div>
+        <div class="log-body">${escapeHtml(b.body.join("\n"))}</div>
+      </div>
+    `).join("");
+    container.scrollTop = container.scrollHeight;
+  }
+
+  async function selectProgram(programName) {
+    selectedProgram = programName;
+    document.querySelectorAll(".prog-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.querySelector("strong").textContent === programName);
+    });
+
+    $("emptyStatePanel").hidden = true;
+    $("activeDocContainer").hidden = false;
+    $("postUpdateStatus").className = "status";
+    $("conclusionStatus").className = "status";
+    $("reviewStatus").className = "status";
+
+    try {
+      const d = await api("getProgramDocDetail", { program: programName });
+      const isFinal = d.docStatus === "Closed & Final";
+      const isPending = d.docStatus === "Conclusion Pending Approval";
+
+      $("docTitle").textContent = d.program;
+      const badge = $("docStatusBadge");
+      badge.textContent = d.docStatus;
+      badge.className = statusPillClass(d.docStatus);
+
+      const docLink = $("openGoogleDocBtn");
+      if (d.isAdmin && d.docUrl) {
+        docLink.href = d.docUrl;
+        docLink.hidden = false;
+      } else {
+        docLink.hidden = true;
+      }
+
+      $("metaEstimatedCost").textContent = money(d.estimatedCost);
+      const schedules = Array.isArray(d.schedules) ? d.schedules : [];
+      $("metaScheduleCount").textContent = `${schedules.length} Location${schedules.length === 1 ? "" : "s"}`;
+      $("metaLedgerStatus").textContent = d.isSheetClosed ? "Closed (Balanced)" : "Active / Open";
+      $("metaProjectDetails").textContent = d.projectDetails || "No project overview specified.";
+
+      $("metaScheduleBody").innerHTML = schedules.length
+        ? schedules.map((s, i) => `<tr>
+            <td>${i + 1}</td>
+            <td><strong>${escapeHtml(s.dateDuration || "—")}</strong></td>
+            <td>${escapeHtml(s.place || "—")}</td>
+          </tr>`).join("")
+        : '<tr><td colspan="3" class="hint">No dates or locations specified.</td></tr>';
+
+      const team = Array.isArray(d.team) ? d.team : [];
+      $("metaTeamBody").innerHTML = team.length
+        ? team.map(t => `<tr>
+            <td><strong>${escapeHtml(t.role)}</strong></td>
+            <td>${escapeHtml(t.name)}</td>
+            <td>${escapeHtml(t.work || "—")}</td>
+          </tr>`).join("")
+        : '<tr><td colspan="3" class="hint">No team members assigned.</td></tr>';
+
+      renderLogEntries(d.chronologicalLogText);
+
+      // Lock chronological update form if Closed & Final
+      $("updateEventDate").disabled = isFinal;
+      $("updateNoteText").disabled = isFinal;
+      $("postUpdateBtn").disabled = isFinal;
+
+      // Conclusion & Admin Review section states
+      if (isFinal) {
+        $("sealedConclusionBanner").hidden = false;
+        $("sealedConclusionText").textContent = d.conclusionStatement || "";
+        $("sealedApprovalMeta").innerHTML =
+          `Submitted By: <strong>${escapeHtml(d.conclusionSubmittedBy)}</strong><br>` +
+          `Approved &amp; Sealed By: <strong>${escapeHtml(d.approvedBy)}</strong> on ${escapeHtml(d.approvedDate)} · <strong>CLOSED &amp; FINAL FOR PRINT</strong>`;
+        $("conclusionForm").hidden = true;
+        $("adminReviewPanel").hidden = true;
+      } else {
+        $("sealedConclusionBanner").hidden = true;
+        $("conclusionForm").hidden = false;
+        $("conclusionTextarea").value = d.conclusionStatement || "";
+        $("submitConclusionBtn").textContent = isPending
+          ? "Update & Resubmit Conclusion for Approval"
+          : "Submit Conclusion for Admin Approval";
+
+        if (d.isAdmin && isPending) {
+          $("adminReviewPanel").hidden = false;
+          $("pendingSubmitterInfo").textContent = "Submitted by: " + (d.conclusionSubmittedBy || "Assigned Member");
+        } else {
+          $("adminReviewPanel").hidden = true;
+        }
+      }
+    } catch (err) {
+      showStatus("postUpdateStatus", err.message, "error");
+    }
+  }
+
+  $("refreshListBtn").addEventListener("click", loadProgramList);
+
+  // Post Chronological Update
+  $("postUpdateForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!selectedProgram) return;
+    const note = $("updateNoteText").value.trim();
+    if (!note) return;
+
+    $("postUpdateBtn").disabled = true;
+    try {
+      const res = await api("postProgramDocUpdate", {
+        program: selectedProgram,
+        eventDate: $("updateEventDate").value,
+        note
+      });
+      showStatus("postUpdateStatus", res.message, "ok");
+      $("updateNoteText").value = "";
+      $("updateEventDate").value = "";
+      await selectProgram(selectedProgram);
+    } catch (err) {
+      showStatus("postUpdateStatus", err.message, "error");
+    } finally {
+      $("postUpdateBtn").disabled = false;
+    }
+  });
+
+  // Submit Conclusion Statement
+  $("conclusionForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!selectedProgram) return;
+    const conclusion = $("conclusionTextarea").value.trim();
+    if (!conclusion) return;
+
+    $("submitConclusionBtn").disabled = true;
+    try {
+      const res = await api("submitProgramConclusion", {
+        program: selectedProgram,
+        conclusion
+      });
+      showStatus("conclusionStatus", res.message, "ok");
+      await loadProgramList();
+      await selectProgram(selectedProgram);
+    } catch (err) {
+      showStatus("conclusionStatus", err.message, "error");
+    } finally {
+      $("submitConclusionBtn").disabled = false;
+    }
+  });
+
+  // Admin Approve Conclusion
+  $("approveConclusionBtn").addEventListener("click", async () => {
+    if (!selectedProgram) return;
+    if (!window.confirm(`Approve and seal "${selectedProgram}" as Closed & Final? Once approved, no further edits can be made.`)) return;
+
+    $("approveConclusionBtn").disabled = true;
+    $("rejectConclusionBtn").disabled = true;
+    try {
+      const res = await api("reviewProgramConclusion", {
+        program: selectedProgram,
+        decision: "approve",
+        remarks: ""
+      });
+      showStatus("reviewStatus", res.message, "ok");
+      await loadProgramList();
+      await selectProgram(selectedProgram);
+    } catch (err) {
+      showStatus("reviewStatus", err.message, "error");
+    } finally {
+      $("approveConclusionBtn").disabled = false;
+      $("rejectConclusionBtn").disabled = false;
+    }
+  });
+
+  // Admin Return for Revision
+  $("rejectConclusionBtn").addEventListener("click", async () => {
+    if (!selectedProgram) return;
+    $("approveConclusionBtn").disabled = true;
+    $("rejectConclusionBtn").disabled = true;
+    try {
+      const res = await api("reviewProgramConclusion", {
+        program: selectedProgram,
+        decision: "reject",
+        remarks: $("adminReviewRemarks").value.trim()
+      });
+      showStatus("reviewStatus", res.message, "ok");
+      $("adminReviewRemarks").value = "";
+      await loadProgramList();
+      await selectProgram(selectedProgram);
+    } catch (err) {
+      showStatus("reviewStatus", err.message, "error");
+    } finally {
+      $("approveConclusionBtn").disabled = false;
+      $("rejectConclusionBtn").disabled = false;
+    }
+  });
+
+  loadProgramList();
+})();
+</script>
+</body>
+</html>

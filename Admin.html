@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174f37">
+  <title>Admin Control | Vidyanagar Proyaas</title>
+  <style>
+    :root{
+      --green-950:#123b2a;--green-900:#174f37;--green-800:#205c40;
+      --green-700:#2c7650;--green-600:#398c5f;--green-100:#eaf4ec;--green-50:#f5faf5;
+      --gold:#b99a52;--ink:#20382b;--muted:#6e8074;--line:#dce8de;--white:#fff;
+      --shadow:0 20px 60px rgba(24,70,46,.11);
+      --topbar-h:76px;--sidebar-w:305px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(ellipse at 10% 10%,rgba(117,169,117,.14),transparent 34%),
+        radial-gradient(ellipse at 92% 88%,rgba(117,169,117,.13),transparent 32%),
+        #f3f8f3;
+    }
+    .topbar{
+      height:var(--topbar-h);padding:12px clamp(16px,4vw,40px);display:flex;
+      align-items:center;justify-content:space-between;gap:16px;
+      background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);
+      position:fixed;top:0;left:0;right:0;z-index:30;backdrop-filter:blur(14px)
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand img{width:46px;height:46px;object-fit:contain}
+    .brand-name{font-size:16px;font-weight:850;letter-spacing:-.03em;color:var(--green-950)}
+    .brand-sub{display:block;margin-top:3px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#829187}
+    .back{
+      text-decoration:none;color:var(--green-800);font-size:12px;font-weight:800;
+      border:1px solid var(--line);background:#fff;border-radius:999px;
+      padding:10px 16px;white-space:nowrap;transition:.15s;box-shadow:0 4px 12px rgba(23,79,55,.05)
+    }
+    .back:hover{background:var(--green-50);border-color:#b9d4bf;transform:translateY(-1px)}
+
+    .leaf-watermark{position:absolute;pointer-events:none;z-index:0;user-select:none}
+    .sidebar .leaf-bottom-left{width:190px;height:190px;left:-32px;bottom:-24px;opacity:.10;transform:rotate(18deg)}
+    .workspace .leaf-top-right{position:fixed;width:270px;height:270px;right:-35px;top:calc(var(--topbar-h) - 15px);opacity:.09;transform:rotate(-16deg)}
+    .workspace .leaf-bottom-right{position:fixed;width:210px;height:210px;right:24px;bottom:-35px;opacity:.07;transform:rotate(142deg)}
+
+    .sidebar{
+      position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--sidebar-w);
+      background:rgba(255,255,255,.95);border-right:1px solid var(--line);
+      padding:22px 16px;overflow-y:auto;z-index:20;display:flex;flex-direction:column;gap:10px;
+      backdrop-filter:blur(12px)
+    }
+    .sidebar-inner{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+    .sidebar-kicker{font-size:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:#7f9185;padding:2px 10px 4px}
+    .menu-section{
+      border:1px solid #e4eee6;border-radius:14px;background:rgba(255,255,255,.85);
+      overflow:hidden;transition:border-color .2s,box-shadow .2s
+    }
+    .menu-section.open{border-color:#c6deca;box-shadow:0 8px 22px rgba(24,70,46,.06)}
+    .menu-toggle{
+      width:100%;border:0;background:transparent;padding:13px 14px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      font:inherit;font-size:13px;font-weight:850;color:var(--green-950);
+      cursor:pointer;text-align:left;transition:background .15s
+    }
+    .menu-toggle:hover{background:var(--green-50)}
+    .menu-section.open .menu-toggle{background:var(--green-50);border-bottom:1px solid #e6efe8}
+    .menu-title-wrap{display:flex;align-items:center;gap:10px}
+    .menu-badge{
+      width:28px;height:28px;border-radius:9px;background:var(--green-100);
+      color:var(--green-800);display:grid;place-items:center;font-size:14px;flex-shrink:0
+    }
+    .menu-section.open .menu-badge{background:var(--green-900);color:#fff}
+    .chevron{font-size:11px;color:var(--green-700);transition:transform .22s ease;display:inline-block}
+    .menu-section.open .chevron{transform:rotate(180deg)}
+
+    .submenu{display:none;flex-direction:column;gap:4px;padding:8px;background:#fcfefc}
+    .menu-section.open .submenu{display:flex}
+
+    .nav-btn{
+      width:100%;text-align:left;border:1px solid transparent;background:transparent;
+      border-radius:10px;padding:10px 11px;font:inherit;font-size:12.5px;font-weight:700;
+      color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:10px;transition:.15s
+    }
+    .nav-btn:hover{background:var(--green-50);color:var(--green-950)}
+    .nav-btn.active{background:var(--green-100);color:var(--green-950);border-color:#cde2d1;font-weight:850}
+    .nav-icon{
+      width:24px;height:24px;border-radius:7px;background:#fff;border:1px solid var(--line);
+      display:grid;place-items:center;font-size:12px;color:var(--green-800);flex-shrink:0
+    }
+    .nav-btn.active .nav-icon{background:var(--green-800);color:#fff;border-color:var(--green-800)}
+
+    .workspace{
+      position:relative;margin-left:var(--sidebar-w);padding-top:var(--topbar-h);
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding-left:32px;padding-right:32px;padding-bottom:40px
+    }
+    .global-alert{
+      position:relative;z-index:2;width:min(720px,100%);margin-top:20px;
+      padding:13px 16px;border-radius:12px;background:#fff0ee;color:#a33b30;
+      border:1px solid #f4d4d0;font-size:12.5px;font-weight:700;display:none
+    }
+    .global-alert.show{display:block}
+
+    .dialog-card{
+      position:relative;z-index:1;width:min(720px,100%);
+      background:rgba(255,255,255,.97);border:1px solid var(--line);
+      border-radius:22px;box-shadow:var(--shadow);overflow:hidden;margin-top:24px;
+      backdrop-filter:blur(10px)
+    }
+    .dialog-card::before{
+      content:"";display:block;height:4px;
+      background:linear-gradient(90deg,var(--green-900) 0 74%,var(--gold) 74% 100%)
+    }
+    .dialog-card.wide{width:min(1060px,100%)}
+    .card-head{
+      padding:21px 24px 17px;border-bottom:1px solid #edf2ed;
+      display:flex;align-items:center;justify-content:space-between;gap:12px
+    }
+    .card-head-left{display:flex;align-items:center;gap:12px}
+    .head-icon{
+      width:40px;height:40px;border-radius:12px;background:var(--green-100);
+      display:grid;place-items:center;color:var(--green-800);font-size:18px
+    }
+    .card-head h2{font-size:16px;margin:0;color:var(--green-950)}
+    .card-head p{font-size:11.5px;color:var(--muted);margin:4px 0 0}
+    .card-body{padding:24px}
+
+    .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .field.full{grid-column:1/-1}
+    label{display:block;font-size:10px;font-weight:900;letter-spacing:.09em;color:#526b59;margin:0 0 7px;text-transform:uppercase}
+    input,select,textarea{
+      width:100%;height:46px;border:1px solid #d8e4da;border-radius:10px;
+      background:#fff;padding:0 13px;color:#243d2c;font:inherit;font-size:13px;
+      outline:none;transition:border-color .15s,box-shadow .15s
+    }
+    textarea{height:auto;min-height:78px;padding:11px 13px;resize:vertical}
+    input[type="file"]{padding:9px 11px;height:auto;cursor:pointer}
+    input:focus,select:focus,textarea:focus{border-color:#5b9a70;box-shadow:0 0 0 3px rgba(91,154,112,.13)}
+    .hint{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+    /* Repeater & Team Assignment Boxes */
+    .repeater-box{
+      margin-top:16px;border:1px solid #d7e8da;border-radius:14px;
+      background:var(--green-50);padding:16px
+    }
+    .repeater-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      margin-bottom:12px
+    }
+    .repeater-head strong{font-size:13px;color:var(--green-950)}
+    .repeater-head span{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+    .plus-btn{
+      width:34px;height:34px;border:0;border-radius:10px;
+      background:var(--green-900);color:#fff;font-size:20px;font-weight:800;
+      line-height:1;cursor:pointer;display:grid;place-items:center;flex-shrink:0;
+      transition:.15s;box-shadow:0 4px 12px rgba(23,79,55,.18)
+    }
+    .plus-btn:hover{background:var(--green-700);transform:scale(1.05)}
+    .sub-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden}
+    .sub-table th,.sub-table td{padding:8px 9px;border-bottom:1px solid #edf2ed}
+    .sub-table th{background:#eaf4ec;font-size:9.5px;color:#355240}
+    .sub-table select,.sub-table input{height:38px;font-size:12.5px}
+    .role-pill{
+      display:inline-block;padding:4px 8px;border-radius:7px;font-size:10.5px;
+      font-weight:850;background:var(--green-100);color:var(--green-950);white-space:nowrap
+    }
+    .role-pill.other{background:#f3f6f4;color:#4a6153}
+    .remove-row-btn{
+      border:1px solid #f1d3ce;background:#fff4f2;color:#a33b30;
+      border-radius:8px;width:30px;height:30px;font-weight:900;cursor:pointer
+    }
+    .remove-row-btn:hover{background:#ffe5e0}
+    .btn-row{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:18px}
+    .btn-row .submit{margin-top:0}
+    .skip-btn{
+      height:49px;padding:0 18px;border:1px solid #cde2d1;border-radius:11px;
+      background:#fff;color:var(--green-900);font:inherit;font-size:12.5px;
+      font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s
+    }
+    .skip-btn:hover:not(:disabled){background:var(--green-50);border-color:#9fc4a7}
+    .skip-btn:disabled{opacity:.55;cursor:wait}
+
+    .role-checkbox-grid{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;
+      padding:13px;border:1px solid #d8e4da;border-radius:10px;background:var(--green-50)
+    }
+    .role-check-item{
+      display:flex;align-items:center;gap:8px;margin:0;font-size:12.5px;
+      font-weight:750;text-transform:none;letter-spacing:0;color:var(--ink);cursor:pointer
+    }
+    .role-check-item input[type="checkbox"]{width:17px;height:17px;margin:0;accent-color:var(--green-900);cursor:pointer}
+    .role-check-item.admin-opt{color:var(--green-900);font-weight:900}
+
+    /* Photo Upload & Preview */
+    .photo-upload-box{
+      display:flex;align-items:center;gap:16px;padding:13px 15px;
+      border:1px dashed #b9d4bf;border-radius:14px;background:var(--green-50)
+    }
+    .photo-preview{
+      width:68px;height:68px;border-radius:50%;object-fit:cover;
+      border:2px solid #cde2d1;background:#fff;flex-shrink:0;display:grid;place-items:center;
+      color:var(--green-700);font-size:22px;font-weight:800;overflow:hidden
+    }
+    .photo-preview img{width:100%;height:100%;object-fit:cover}
+    .photo-controls{flex:1;min-width:0}
+
+    .member-cell{display:flex;align-items:center;gap:10px}
+    .member-avatar{
+      width:38px;height:38px;border-radius:50%;object-fit:cover;
+      border:1px solid #cde2d1;background:var(--green-100);color:var(--green-900);
+      display:grid;place-items:center;font-weight:850;font-size:13px;flex-shrink:0;overflow:hidden
+    }
+    .member-avatar img{width:100%;height:100%;object-fit:cover}
+
+    .submit{
+      width:100%;height:49px;border:0;border-radius:11px;margin-top:18px;
+      color:#fff;background:linear-gradient(105deg,#174f37,#2f8054);
+      font-size:13px;font-weight:850;cursor:pointer;box-shadow:0 8px 20px rgba(31,102,65,.18);
+      transition:transform .12s,box-shadow .15s
+    }
+    .submit.warn{background:linear-gradient(105deg,#7c2d23,#a84133);box-shadow:0 8px 20px rgba(140,48,37,.18)}
+    .submit:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 11px 24px rgba(31,102,65,.24)}
+    .submit:disabled{opacity:.55;cursor:wait}
+    .status{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+    .status.show{display:block}
+    .status.error{background:#fff0ee;color:#a33b30;border:1px solid #f4d4d0}
+    .status.ok{background:#edf7ef;color:#28613d;border:1px solid #d4e9d8}
+    .status a{color:#174f37;font-weight:850}
+
+    .pill-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .pill{
+      background:var(--green-50);border:1px solid #d7e8da;color:var(--green-900);
+      border-radius:999px;padding:6px 12px;font-size:11px;font-weight:750
+    }
+    .pill.closed{background:#fff4f2;border-color:#f1d3ce;color:#9c382c}
+    .summary-box{
+      background:var(--green-50);border:1px solid #dfece1;border-radius:14px;
+      padding:16px 18px;margin-bottom:8px
+    }
+    .summary-box strong{display:block;color:var(--green-950);font-size:14px;margin-bottom:5px}
+    .summary-box span{font-size:12px;color:var(--muted);line-height:1.55}
+    .preview-sheets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+    .sheet-chip{background:#fff;border:1px solid #cfe2d3;border-radius:10px;padding:10px 12px}
+    .sheet-chip small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--green-700)}
+    .sheet-chip b{display:block;font-size:13.5px;color:var(--green-950);margin-top:3px}
+
+    /* Bank Scroll KPI & Filter Bar */
+    .kpi-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px
+    }
+    .kpi{
+      border:1px solid #dce8de;border-radius:15px;padding:16px 18px;
+      background:linear-gradient(145deg,#fbfefb,#f3f9f3)
+    }
+    .kpi.balance{background:linear-gradient(135deg,#123b2a,#236645);color:#fff;border-color:#174f37}
+    .kpi small{
+      display:block;font-size:10px;font-weight:900;letter-spacing:.10em;
+      text-transform:uppercase;color:#5c7564
+    }
+    .kpi.balance small{color:#bfe0c8}
+    .kpi strong{
+      display:block;font-size:21px;letter-spacing:-.03em;margin-top:6px;
+      color:var(--green-950);font-variant-numeric:tabular-nums
+    }
+    .kpi.balance strong{color:#fff}
+    .kpi span{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+    .kpi.balance span{color:#d8ede0}
+
+    .filter-bar{
+      display:grid;grid-template-columns:repeat(2,minmax(135px,.8fr)) minmax(160px,1fr) minmax(170px,1.1fr) auto;
+      gap:12px;align-items:end;margin-bottom:16px;padding:14px;
+      background:var(--green-50);border:1px solid #dfece1;border-radius:14px
+    }
+    .filter-bar input,.filter-bar select{height:40px;font-size:12.5px}
+    .clear-btn{
+      height:40px;border:1px solid #cde2d1;background:#fff;color:var(--green-900);
+      border-radius:10px;padding:0 13px;font:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap
+    }
+    .clear-btn:hover{background:var(--green-100)}
+    .num{text-align:right !important;font-variant-numeric:tabular-nums;white-space:nowrap}
+    .amt-credit{color:#1b6b41;font-weight:750}
+    .amt-debit{color:#a33b30;font-weight:750}
+    .pdf-link{
+      display:inline-block;padding:4px 9px;border-radius:7px;background:var(--green-100);
+      color:var(--green-900);text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap
+    }
+    .pdf-link:hover{background:#d6ebd9}
+    tfoot td{background:var(--green-50);font-weight:850;color:var(--green-950);border-bottom:0}
+
+    .closed-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:12px;margin-top:10px}
+    .closed-item-btn{
+      text-align:left;border:1px solid #cfe2d3;background:var(--green-50);
+      border-radius:14px;padding:15px 16px;cursor:pointer;font:inherit;
+      display:flex;flex-direction:column;gap:6px;transition:.16s
+    }
+    .closed-item-btn:hover:not(:disabled){
+      background:#fff;border-color:var(--green-700);transform:translateY(-2px);
+      box-shadow:0 10px 24px rgba(23,79,55,.10)
+    }
+    .closed-item-btn:disabled{opacity:.65;cursor:not-allowed}
+    .closed-item-btn.blocked{background:#fafafa;border-color:#e2e6e3}
+    .closed-item-btn .tags-row{display:flex;flex-wrap:wrap;gap:6px}
+    .closed-item-btn .tag{
+      display:inline-block;font-size:9.5px;font-weight:900;
+      letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:999px;
+      background:#fbeae7;color:#9e392d
+    }
+    .closed-item-btn .tag.doc-final{background:#e2f3e6;color:#174f37}
+    .closed-item-btn .tag.doc-pending{background:#fff4df;color:#9a6715}
+    .closed-item-btn strong{font-size:14px;color:var(--green-950)}
+    .closed-item-btn span.act{font-size:11.5px;color:var(--green-700);font-weight:750}
+    .closed-item-btn.blocked span.act{color:#9e392d}
+
+    .modal-backdrop{
+      position:fixed;inset:0;background:rgba(18,59,42,.42);backdrop-filter:blur(4px);
+      z-index:50;display:none;align-items:center;justify-content:center;padding:20px
+    }
+    .modal-backdrop.open{display:flex}
+    .modal-box{
+      width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;
+      box-shadow:0 24px 64px rgba(18,59,42,.24);overflow:hidden;animation:modalPop .18s ease-out
+    }
+    @keyframes modalPop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+    .modal-head{padding:20px 22px 14px;border-bottom:1px solid #edf2ed;display:flex;align-items:center;gap:11px}
+    .modal-head h3{margin:0;font-size:16px;color:var(--green-950)}
+    .modal-body{padding:18px 22px 22px;font-size:13px;line-height:1.6;color:var(--ink)}
+    .modal-detail-list{
+      margin:12px 0 16px;padding:12px 14px;border-radius:12px;
+      background:var(--green-50);border:1px solid #dce8de;list-style:none
+    }
+    .modal-detail-list li{padding:5px 0;font-size:12.5px;display:flex;justify-content:space-between;gap:10px}
+    .modal-detail-list li span{color:var(--muted)}
+    .modal-detail-list li b{color:var(--green-950)}
+    .modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+    .btn-cancel{
+      border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;
+      padding:11px 16px;font:inherit;font-size:12.5px;font-weight:750;cursor:pointer
+    }
+    .btn-cancel:hover{background:var(--green-50)}
+    .btn-confirm{
+      border:0;background:linear-gradient(105deg,#174f37,#2f8054);color:#fff;border-radius:10px;
+      padding:11px 18px;font:inherit;font-size:12.5px;font-weight:850;cursor:pointer
+    }
+
+    table{width:100%;border-collapse:collapse;font-size:12px}
+    th,td{text-align:left;padding:10px 11px;border-bottom:1px solid #edf2ed;vertical-align:middle}
+    th{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:#526b59;background:var(--green-50);white-space:nowrap}
+    .badge{
+      display:inline-block;padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:800;
+      background:var(--green-100);color:var(--green-900)
+    }
+    .badge.inactive{background:#fff0ee;color:#a33b30}
+    .mini-btn{
+      border:1px solid var(--line);background:#fff;color:var(--green-800);
+      border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap
+    }
+    .mini-btn:hover{background:var(--green-50)}
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+
+    @media(max-width:960px){
+      .filter-bar{grid-template-columns:1fr 1fr}
+      .kpi-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:860px){
+      .sidebar{
+        position:static;width:100%;height:auto;border-right:0;
+        border-bottom:1px solid var(--line);padding-top:calc(var(--topbar-h) + 14px)
+      }
+      .workspace{margin-left:0;padding-top:16px;align-items:flex-start}
+      .fields,.preview-sheets,.filter-bar,.btn-row{grid-template-columns:1fr}.field.full{grid-column:auto}
+      .workspace .leaf-top-right,.workspace .leaf-bottom-right{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Vidyanagar Proyaas logo" onerror="this.style.display='none'">
+      <div><div class="brand-name">Vidyanagar Proyaas</div><span class="brand-sub">Admin control panel</span></div>
+    </div>
+    <a class="back" href="Dashboard.html">← Return to Dashboard</a>
+  </header>
+
+  <aside class="sidebar" aria-label="Admin navigation">
+    <svg class="leaf-watermark leaf-bottom-left" viewBox="0 0 554 554" aria-hidden="true">
+      <path d="M277 24 C190 105 58 154 55 286 C52 421 151 520 277 530 C403 520 502 421 499 286 C496 154 364 105 277 24Z" fill="#17633b"/>
+      <path d="M277 24 C208 119 126 184 126 297 C126 399 193 470 277 477 C361 470 428 399 428 297 C428 184 346 119 277 24Z" fill="#74bd35"/>
+      <path d="M277 24 C277 24 277 443 277 496" fill="none" stroke="#176b3e" stroke-width="13" stroke-linecap="round"/>
+      <g fill="none" stroke="#b7e56a" stroke-width="8" stroke-linecap="round" opacity=".9">
+        <path d="M274 163 C229 151 194 126 171 91"/><path d="M279 208 C330 184 367 154 391 116"/>
+        <path d="M275 263 C222 245 182 215 151 176"/><path d="M280 307 C339 283 382 248 411 205"/>
+        <path d="M275 360 C221 340 184 309 153 273"/><path d="M280 401 C330 380 367 350 398 314"/>
+      </g>
+    </svg>
+
+    <div class="sidebar-inner">
+      <div class="sidebar-kicker">Administration</div>
+
+      <div class="menu-section open" id="menu-finance">
+        <button class="menu-toggle" type="button" data-toggle="menu-finance" aria-expanded="true">
+          <span class="menu-title-wrap">
+            <span class="menu-badge">₹</span>
+            <span>Finance &amp; Programme</span>
+          </span>
+          <span class="chevron">▾</span>
+        </button>
+        <div class="submenu">
+          <button class="nav-btn active" type="button" data-view="programLedger">
+            <span class="nav-icon">▤</span><span>Create Program Ledger</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="editProgramDetails">
+            <span class="nav-icon">✎</span><span>Edit Programme Details</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="financialLedger">
+            <span class="nav-icon">⧉</span><span>Create Financial Ledger</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="closeProgram">
+            <span class="nav-icon">⊘</span><span>Mark Close / Reopen Programme</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="finalProgramLedger">
+            <span class="nav-icon">⚖</span><span>Generate Final Programme Ledger</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="bankScrollView">
+            <span class="nav-icon">🏦</span><span>Bank Scroll View</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-section" id="menu-members">
+        <button class="menu-toggle" type="button" data-toggle="menu-members" aria-expanded="false">
+          <span class="menu-title-wrap">
+            <span class="menu-badge">👥</span>
+            <span>Member Management</span>
+          </span>
+          <span class="chevron">▾</span>
+        </button>
+        <div class="submenu">
+          <button class="nav-btn" type="button" data-view="addMember">
+            <span class="nav-icon">＋</span><span>Add Member</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="modifyMember">
+            <span class="nav-icon">✎</span><span>Modify Member</span>
+          </button>
+          <button class="nav-btn" type="button" data-view="viewMembers">
+            <span class="nav-icon">☰</span><span>View Members</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="workspace">
+    <svg class="leaf-watermark leaf-top-right" viewBox="0 0 554 554" aria-hidden="true">
+      <path d="M277 24 C190 105 58 154 55 286 C52 421 151 520 277 530 C403 520 502 421 499 286 C496 154 364 105 277 24Z" fill="#17633b"/>
+      <path d="M277 24 C208 119 126 184 126 297 C126 399 193 470 277 477 C361 470 428 399 428 297 C428 184 346 119 277 24Z" fill="#74bd35"/>
+      <path d="M277 24 C277 24 277 443 277 496" fill="none" stroke="#176b3e" stroke-width="13" stroke-linecap="round"/>
+      <g fill="none" stroke="#b7e56a" stroke-width="8" stroke-linecap="round" opacity=".9">
+        <path d="M274 163 C229 151 194 126 171 91"/><path d="M279 208 C330 184 367 154 391 116"/>
+        <path d="M275 263 C222 245 182 215 151 176"/><path d="M280 307 C339 283 382 248 411 205"/>
+        <path d="M275 360 C221 340 184 309 153 273"/><path d="M280 401 C330 380 367 350 398 314"/>
+      </g>
+    </svg>
+    <svg class="leaf-watermark leaf-bottom-right" viewBox="0 0 554 554" aria-hidden="true">
+      <path d="M277 24 C190 105 58 154 55 286 C52 421 151 520 277 530 C403 520 502 421 499 286 C496 154 364 105 277 24Z" fill="#17633b"/>
+      <path d="M277 24 C208 119 126 184 126 297 C126 399 193 470 277 477 C361 470 428 399 428 297 C428 184 346 119 277 24Z" fill="#74bd35"/>
+      <path d="M277 24 C277 24 277 443 277 496" fill="none" stroke="#176b3e" stroke-width="13" stroke-linecap="round"/>
+    </svg>
+
+    <div class="global-alert" id="globalErrorBanner" role="alert"></div>
+
+    <!-- 1. Create Program Ledger & Google Doc -->
+    <section class="dialog-card wide" id="view-programLedger">
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">▤</div>
+          <div>
+            <h2>Create Program Ledger &amp; Document</h2>
+            <p>Create the accounting sheet, initialize its linked Google Doc, and assign dates, venues &amp; team leaders.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="programForm">
+          <div class="fields">
+            <div class="field">
+              <label for="programName">Programme / Project Name *</label>
+              <input id="programName" type="text" maxlength="90" placeholder="e.g. Winter Blanket Distribution 2026" required>
+            </div>
+            <div class="field">
+              <label for="programEstimatedCost">Total Estimated Cost (₹)</label>
+              <input id="programEstimatedCost" type="number" step="0.01" min="0" placeholder="0.00">
+            </div>
+            <div class="field full">
+              <label for="programProjectDetails">Project Details &amp; Objectives</label>
+              <textarea id="programProjectDetails" placeholder="Describe the purpose, target beneficiaries, and planned scope of this programme…"></textarea>
+            </div>
+          </div>
+
+          <!-- Multi-Date & Multi-Location Repeater -->
+          <div class="repeater-box">
+            <div class="repeater-head">
+              <div>
+                <strong>Date / Duration &amp; Place of Event</strong>
+                <span>Add one or multiple event dates and venues simultaneously using the <b>+</b> button.</span>
+              </div>
+              <button class="plus-btn" id="addCreateScheduleBtn" type="button" title="Add another date & location">+</button>
+            </div>
+            <div class="table-wrap">
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th style="width:42%">Date / Duration of Event</th>
+                    <th>Place of Event</th>
+                    <th style="width:44px"></th>
+                  </tr>
+                </thead>
+                <tbody id="createScheduleBody">
+                  <tr>
+                    <td><input type="text" class="sched-date-input" placeholder="e.g. 15-12-2026 to 17-12-2026"></td>
+                    <td><input type="text" class="sched-place-input" placeholder="e.g. Moukhali Primary School Ground"></td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Team Leader & Work Distribution Repeater -->
+          <div class="repeater-box">
+            <div class="repeater-head">
+              <div>
+                <strong>Team Leader &amp; Work Distribution (Optional)</strong>
+                <span>Assign a Team Leader and click <b>+</b> to add additional leaders/members (grants them access to post updates &amp; submit the conclusion), or click Skip below.</span>
+              </div>
+              <button class="plus-btn" id="addLeaderRowBtn" type="button" title="Add another leader / member">+</button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th style="width:155px">Role</th>
+                    <th style="width:240px">Member Name</th>
+                    <th>Distribution of Work</th>
+                    <th style="width:44px"></th>
+                  </tr>
+                </thead>
+                <tbody id="teamAssignBody">
+                  <tr data-role="Team Leader">
+                    <td><span class="role-pill">Team Leader</span></td>
+                    <td>
+                      <select class="team-member-select" id="teamLeaderSelect">
+                        <option value="">Select Team Leader…</option>
+                      </select>
+                    </td>
+                    <td>
+                      <input type="text" class="team-work-input" id="teamLeaderWork" placeholder="e.g. Overall coordination, budget &amp; reporting">
+                    </td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="submit" id="programBtn" type="submit">Create Program Ledger &amp; Save Team</button>
+            <button class="skip-btn" id="skipProgramTeamBtn" type="button">Skip Team &amp; Create Ledger</button>
+          </div>
+          <div class="status" id="programStatus"></div>
+        </form>
+
+        <div style="margin-top:22px">
+          <label>Active Programme Sheets</label>
+          <div class="pill-list" id="programList"><span class="hint">Loading programmes…</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1B. Edit Programme Details -->
+    <section class="dialog-card wide" id="view-editProgramDetails" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">✎</div>
+          <div>
+            <h2>Edit Programme Details &amp; Team</h2>
+            <p>Update Project Details, Dates/Locations, Estimated Cost, or Assigned Team Leaders (syncs with Google Doc).</p>
+          </div>
+        </div>
+        <a class="mini-btn" id="editProgDocLink" href="#" target="_blank" rel="noopener" hidden>Open Google Doc ↗</a>
+      </div>
+      <div class="card-body">
+        <form id="editProgramForm">
+          <div class="fields">
+            <div class="field">
+              <label for="editProgSelect">Select Programme *</label>
+              <select id="editProgSelect" required>
+                <option value="">Choose a programme…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="editProgCost">Total Estimated Cost (₹)</label>
+              <input id="editProgCost" type="number" step="0.01" min="0" placeholder="0.00">
+            </div>
+            <div class="field full">
+              <label for="editProgDetails">Project Details &amp; Objectives</label>
+              <textarea id="editProgDetails" placeholder="Describe project scope, beneficiaries, and objectives…"></textarea>
+            </div>
+          </div>
+
+          <div class="repeater-box">
+            <div class="repeater-head">
+              <div>
+                <strong>Date / Duration &amp; Place of Event</strong>
+                <span>Add or update multiple event dates and venues.</span>
+              </div>
+              <button class="plus-btn" id="addEditScheduleBtn" type="button" title="Add another date & location">+</button>
+            </div>
+            <div class="table-wrap">
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th style="width:42%">Date / Duration of Event</th>
+                    <th>Place of Event</th>
+                    <th style="width:44px"></th>
+                  </tr>
+                </thead>
+                <tbody id="editScheduleBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="repeater-box">
+            <div class="repeater-head">
+              <div>
+                <strong>Team Leader &amp; Work Distribution</strong>
+                <span>Update assigned leaders/members and their responsibilities.</span>
+              </div>
+              <button class="plus-btn" id="addEditLeaderBtn" type="button" title="Add another leader / member">+</button>
+            </div>
+            <div class="table-wrap">
+              <table class="sub-table">
+                <thead>
+                  <tr>
+                    <th style="width:155px">Role</th>
+                    <th style="width:240px">Member Name</th>
+                    <th>Distribution of Work</th>
+                    <th style="width:44px"></th>
+                  </tr>
+                </thead>
+                <tbody id="editTeamBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <button class="submit" id="saveEditProgramBtn" type="submit">Update Programme Details &amp; Sync Google Doc</button>
+          <div class="status" id="editProgramStatus"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. Create Financial Ledger -->
+    <section class="dialog-card" id="view-financialLedger" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">⧉</div>
+          <div><h2>Create Financial Year Ledgers</h2><p>Generate both Receipt and Payment financial-year sheets simultaneously.</p></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="summary-box">
+          <strong>Next Financial Year Pages to Be Created</strong>
+          <span>Review the exact sheet names below before confirming creation:</span>
+          <div class="preview-sheets">
+            <div class="sheet-chip">
+              <small>Receipt Register Tab</small>
+              <b id="nextReceiptSheetName">Calculating…</b>
+            </div>
+            <div class="sheet-chip">
+              <small>Payment Register Tab</small>
+              <b id="nextPaymentSheetName">Calculating…</b>
+            </div>
+          </div>
+        </div>
+        <button class="submit" id="createBothLedgersBtn" type="button">Create Both Receipt &amp; Payment Ledgers</button>
+        <div class="status" id="ledgerStatus"></div>
+        <div style="margin-top:22px">
+          <label>Existing Financial Year Ledgers</label>
+          <div class="pill-list" id="ledgerList"><span class="hint">Loading ledgers…</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Mark Close / Reopen Programme -->
+    <section class="dialog-card" id="view-closeProgram" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">⊘</div>
+          <div><h2>Mark Close / Reopen Programme</h2><p>Lock a balanced programme sheet or reopen a previously closed programme.</p></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="closeProgramForm">
+          <div class="field full">
+            <label for="closeProgramSelect">Select Active Programme to Close *</label>
+            <select id="closeProgramSelect" required>
+              <option value="">Choose an active programme…</option>
+            </select>
+            <div class="hint">Closing a programme checks that Total Receipt equals Total Expense, locks its spreadsheet tab, and hides it from Receipt Generation.</div>
+          </div>
+          <button class="submit warn" id="closeProgramBtn" type="submit">Mark Programme as Closed</button>
+          <div class="status" id="closeProgramStatus"></div>
+        </form>
+
+        <div style="margin-top:26px;padding-top:20px;border-top:1px solid #edf2ed">
+          <form id="reopenProgramForm">
+            <div class="field full">
+              <label for="reopenProgramSelect">Reopen Closed Programme *</label>
+              <select id="reopenProgramSelect" required>
+                <option value="">Choose a closed programme…</option>
+              </select>
+              <div class="hint">Reopening unlocks the spreadsheet tab and restores the programme to Receipt and Payment Generation.</div>
+            </div>
+            <button class="submit" id="reopenProgramBtn" type="submit">Reopen Programme</button>
+            <div class="status" id="reopenProgramStatus"></div>
+          </form>
+        </div>
+
+        <div style="margin-top:22px">
+          <label>Closed Programmes</label>
+          <div class="pill-list" id="closedProgramPills"><span class="hint">None closed yet.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Generate Final Programme Ledger (Requires Financial Close + Closed & Final Doc) -->
+    <section class="dialog-card" id="view-finalProgramLedger" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">⚖</div>
+          <div>
+            <h2>Generate Final Programme Ledger &amp; Document</h2>
+            <p>Requires both financial sheet closure and an Admin-approved <b>Closed &amp; Final</b> Programme Document.</p>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+        <label>Closed Programme Sheets</label>
+        <div class="closed-grid" id="closedProgramsGrid">
+          <span class="hint">Loading closed programmes…</span>
+        </div>
+        <div class="status" id="finalLedgerStatus"></div>
+      </div>
+    </section>
+
+    <!-- 5. Bank Scroll View -->
+    <section class="dialog-card wide" id="view-bankScrollView" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">🏦</div>
+          <div>
+            <h2>Bank Scroll View</h2>
+            <p id="bankScrollSub">Current bank scroll balance and deposit / withdrawal ledger.</p>
+          </div>
+        </div>
+        <button class="mini-btn" id="refreshBankScrollBtn" type="button">↻ Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>Total Credit (Deposits / Fund Out)</small>
+            <strong id="bankTotalCredit">₹ 0.00</strong>
+            <span id="bankCreditCount">0 credit entries</span>
+          </div>
+          <div class="kpi">
+            <small>Total Debit (Withdrawals / Fund In)</small>
+            <strong id="bankTotalDebit">₹ 0.00</strong>
+            <span id="bankDebitCount">0 debit entries</span>
+          </div>
+          <div class="kpi balance">
+            <small>Current Bank Scroll Balance</small>
+            <strong id="bankClosingBalance">₹ 0.00</strong>
+            <span>Total Credit − Total Debit</span>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div>
+            <label for="bankDateFrom">From Date</label>
+            <input id="bankDateFrom" type="date">
+          </div>
+          <div>
+            <label for="bankDateTo">To Date</label>
+            <input id="bankDateTo" type="date">
+          </div>
+          <div>
+            <label for="bankTxFilter">Transaction Filter</label>
+            <select id="bankTxFilter">
+              <option value="all" selected>All Transactions</option>
+              <option value="credit">Credit Only (Fund Out to Bank)</option>
+              <option value="debit">Debit Only (Fund Transfer-In)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bankSearchInput">Search Details / Ref</label>
+            <input id="bankSearchInput" type="search" placeholder="Programme, ref no, name…">
+          </div>
+          <button class="clear-btn" id="clearBankFiltersBtn" type="button">Reset</button>
+        </div>
+
+        <div class="status" id="bankScrollStatus"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Ref No.</th>
+                <th>Programme</th>
+                <th>Party / Name</th>
+                <th>Particulars</th>
+                <th class="num">Credit (₹)</th>
+                <th class="num">Debit (₹)</th>
+                <th class="num">Balance (₹)</th>
+                <th>Document</th>
+              </tr>
+            </thead>
+            <tbody id="bankScrollBody">
+              <tr><td colspan="10" class="hint">Loading Bank Scroll records…</td></tr>
+            </tbody>
+            <tfoot id="bankScrollFoot" hidden>
+              <tr>
+                <td colspan="6">FILTERED TOTAL</td>
+                <td class="num" id="bankFootCredit">₹ 0.00</td>
+                <td class="num" id="bankFootDebit">₹ 0.00</td>
+                <td class="num" id="bankFootNet">₹ 0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Add Member -->
+    <section class="dialog-card" id="view-addMember" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">＋</div>
+          <div><h2>Add Member</h2><p>Authorise a new member and record their profile details &amp; photo.</p></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="addMemberForm">
+          <div class="fields">
+            <div class="field full">
+              <label>Member Photo (Optional)</label>
+              <div class="photo-upload-box">
+                <div class="photo-preview" id="addPhotoPreview">👤</div>
+                <div class="photo-controls">
+                  <input id="addPhotoInput" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="hint">Upload JPG, PNG, or WEBP (max 3 MB). Saved in Drive under "Member Photos".</div>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="addName">Full Name *</label>
+              <input id="addName" type="text" required placeholder="Member full name">
+            </div>
+            <div class="field">
+              <label for="addFatherName">Father's Name *</label>
+              <input id="addFatherName" type="text" required placeholder="Father's full name">
+            </div>
+            <div class="field">
+              <label for="addEmail">Email Address *</label>
+              <input id="addEmail" type="email" required placeholder="member@example.com">
+            </div>
+            <div class="field">
+              <label for="addDob">Date of Birth</label>
+              <input id="addDob" type="date">
+            </div>
+            <div class="field">
+              <label for="addQualification">Highest Educational Qualification</label>
+              <input id="addQualification" type="text" placeholder="e.g. M.Sc., B.A., B.Tech, Higher Secondary">
+            </div>
+            <div class="field">
+              <label for="addHobby">Hobby</label>
+              <input id="addHobby" type="text" placeholder="e.g. Reading, Music, Social Work">
+            </div>
+            <div class="field">
+              <label for="addRole">Assigned Card Role *</label>
+              <select id="addRole" required>
+                <option value="Receipt Generation" selected>Receipt Generation</option>
+                <option value="Make Payment">Make Payment</option>
+                <option value="Balance Sheet View">Balance Sheet View</option>
+                <option value="Admin Control">Admin Control</option>
+                <option value="Admin">Admin (Full Access)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="addStatus">Status *</label>
+              <select id="addStatus" required>
+                <option value="Active" selected>Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="addAddress">Residential Address</label>
+              <textarea id="addAddress" placeholder="Village / Street, Post Office, District, PIN Code"></textarea>
+            </div>
+          </div>
+          <button class="submit" id="addMemberBtn" type="submit">Save New Member</button>
+          <div class="status" id="addMemberStatus"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 7. Modify Member -->
+    <section class="dialog-card" id="view-modifyMember" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">✎</div>
+          <div><h2>Modify Member</h2><p>Select an existing member to update their profile details, card role access, status, or photo.</p></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <form id="modifyMemberForm">
+          <div class="fields">
+            <div class="field full">
+              <label for="modSelect">Select Member *</label>
+              <select id="modSelect" required>
+                <option value="">Choose a member…</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Member Photo</label>
+              <div class="photo-upload-box">
+                <div class="photo-preview" id="modPhotoPreview">👤</div>
+                <div class="photo-controls">
+                  <input id="modPhotoInput" type="file" accept="image/png,image/jpeg,image/webp">
+                  <div class="hint">Choose a new photo only if you want to replace the current picture.</div>
+                </div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="modName">Full Name *</label>
+              <input id="modName" type="text" required>
+            </div>
+            <div class="field">
+              <label for="modFatherName">Father's Name *</label>
+              <input id="modFatherName" type="text" required>
+            </div>
+            <div class="field">
+              <label for="modEmail">Email Address *</label>
+              <input id="modEmail" type="email" required>
+            </div>
+            <div class="field">
+              <label for="modDob">Date of Birth</label>
+              <input id="modDob" type="date">
+            </div>
+            <div class="field">
+              <label for="modQualification">Highest Educational Qualification</label>
+              <input id="modQualification" type="text">
+            </div>
+            <div class="field">
+              <label for="modHobby">Hobby</label>
+              <input id="modHobby" type="text">
+            </div>
+            <div class="field full">
+              <label>Assigned Card Access (Role) *</label>
+              <div class="role-checkbox-grid" id="modRoleCheckboxes">
+                <label class="role-check-item">
+                  <input type="checkbox" name="modCardRole" value="Receipt Generation"> Receipt Generation
+                </label>
+                <label class="role-check-item">
+                  <input type="checkbox" name="modCardRole" value="Make Payment"> Make Payment
+                </label>
+                <label class="role-check-item">
+                  <input type="checkbox" name="modCardRole" value="Balance Sheet View"> Balance Sheet View
+                </label>
+                <label class="role-check-item">
+                  <input type="checkbox" name="modCardRole" value="Admin Control"> Admin Control
+                </label>
+                <label class="role-check-item admin-opt">
+                  <input type="checkbox" name="modCardRole" value="Admin"> Admin (Full Access)
+                </label>
+              </div>
+              <div class="hint">Select one or more Dashboard card names to assign module access for this specific user.</div>
+            </div>
+            <div class="field full">
+              <label for="modStatus">Status *</label>
+              <select id="modStatus" required>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="modAddress">Residential Address</label>
+              <textarea id="modAddress"></textarea>
+            </div>
+          </div>
+          <button class="submit" id="modMemberBtn" type="submit">Update Member Details</button>
+          <div class="status" id="modMemberStatus"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 8. View Members -->
+    <section class="dialog-card wide" id="view-viewMembers" hidden>
+      <div class="card-head">
+        <div class="card-head-left">
+          <div class="head-icon">☰</div>
+          <div><h2>View Members</h2><p>All registered portal members, profile details, and assigned card roles.</p></div>
+        </div>
+        <button class="mini-btn" id="refreshMembersBtn" type="button">↻ Refresh</button>
+      </div>
+      <div class="card-body">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Father's Name</th>
+                <th>Qualification</th>
+                <th>Hobby</th>
+                <th>Address</th>
+                <th>Email</th>
+                <th>Assigned Role</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody">
+              <tr><td colspan="9" class="hint">Loading members…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confirmation Modal for Financial Ledger Creation -->
+  <div class="modal-backdrop" id="confirmLedgerModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="head-icon">⧉</div>
+        <h3 id="confirmModalTitle">Confirm Financial Year Ledger Creation</h3>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to create the following two financial-year sheets in the organisation spreadsheet?
+        <ul class="modal-detail-list">
+          <li><span>Financial Year:</span><b id="modalFyLabel">—</b></li>
+          <li><span>Receipt Sheet Name:</span><b id="modalReceiptSheet">—</b></li>
+          <li><span>Payment Sheet Name:</span><b id="modalPaymentSheet">—</b></li>
+        </ul>
+        <span class="hint">Both sheets will be initialized with frozen headers and standard financial register columns.</span>
+        <div class="modal-actions">
+          <button class="btn-cancel" id="cancelLedgerModalBtn" type="button">Cancel</button>
+          <button class="btn-confirm" id="confirmLedgerModalBtn" type="button">Confirm &amp; Create Sheets</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Balance Mismatch Alert Modal -->
+  <div class="modal-backdrop" id="balanceMismatchModal" role="dialog" aria-modal="true" aria-labelledby="mismatchModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div class="head-icon" style="background:#fff0ee;color:#a33b30">!</div>
+        <h3 id="mismatchModalTitle">Balance Verification Notice</h3>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:14px;font-weight:800;color:#123b2a;margin:0 0 8px">
+          Kindly check the transaction details as balance remain in hand
+        </p>
+        <p style="font-size:12.5px;font-weight:750;color:#2c7650;margin:0 0 12px">
+          check Balance Sheet View
+        </p>
+        <ul class="modal-detail-list">
+          <li><span>Total Receipt:</span><b id="mismatchReceipt">₹ 0.00</b></li>
+          <li><span>Total Expense:</span><b id="mismatchExpense">₹ 0.00</b></li>
+          <li><span>Balance in Hand:</span><b id="mismatchBalance" style="color:#a33b30">₹ 0.00</b></li>
+        </ul>
+        <p style="font-size:12.5px;color:#526b59;margin:0">Thank you.</p>
+        <div class="modal-actions">
+          <button class="btn-confirm" id="closeMismatchModalBtn" type="button">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+  const API_URL = "https://script.google.com/macros/s/AKfycbzOn9PfeygrWPBrgbrh2oI85vpIfzK75CRcWKnoMFM2fYaMScvnN39Pw2R_uPtEM3h4VA/exec";
+  const token = sessionStorage.getItem("vp_session");
+  const $ = id => document.getElementById(id);
+
+  if (!token) {
+    location.replace("Index.html");
+    return;
+  }
+
+  let cachedMembers = [];
+  let cachedProgramDetails = {};
+  let cachedBankRows = [];
+  let pendingFyInfo = { fy: "", receiptName: "", paymentName: "" };
+  let addPhotoDataUrl = "";
+  let modPhotoDataUrl = "";
+
+  function money(n) {
+    return "₹ " + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  async function api(action, data = {}) {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, token, ...data })
+    });
+    if (!r.ok) throw new Error("Server HTTP error (" + r.status + ").");
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.message || "Request failed.");
+    return j;
+  }
+
+  function showStatus(id, msg, kind) {
+    const el = $(id);
+    if (!el) return;
+    el.textContent = msg || "";
+    el.className = "status show " + (kind || "");
+  }
+
+  function showGlobalError(msg) {
+    const banner = $("globalErrorBanner");
+    if (!banner) return;
+    if (!msg) {
+      banner.className = "global-alert";
+      banner.textContent = "";
+      return;
+    }
+    banner.textContent = "Error loading workspace data: " + msg;
+    banner.className = "global-alert show";
+  }
+
+  function escapeHtml(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function readPhotoFile(file, previewElId, onLoaded) {
+    const previewEl = $(previewElId);
+    if (!file) {
+      onLoaded("");
+      previewEl.innerHTML = "👤";
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      alert("Please select an image smaller than 3 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const dataUrl = String(ev.target.result || "");
+      onLoaded(dataUrl);
+      previewEl.innerHTML = `<img src="${dataUrl}" alt="Preview">`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  $("addPhotoInput").addEventListener("change", e => {
+    readPhotoFile(e.target.files[0], "addPhotoPreview", url => { addPhotoDataUrl = url; });
+  });
+
+  $("modPhotoInput").addEventListener("change", e => {
+    readPhotoFile(e.target.files[0], "modPhotoPreview", url => { modPhotoDataUrl = url; });
+  });
+
+  document.querySelectorAll("[data-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-toggle");
+      const section = $(targetId);
+      if (!section) return;
+      const isOpen = section.classList.contains("open");
+      section.classList.toggle("open", !isOpen);
+      btn.setAttribute("aria-expanded", String(!isOpen));
+    });
+  });
+
+  function switchView(viewName) {
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === viewName);
+    });
+    document.querySelectorAll(".workspace > section").forEach(sec => {
+      sec.hidden = sec.id !== "view-" + viewName;
+    });
+    if (viewName === "bankScrollView") {
+      loadBankScroll();
+    }
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+    btn.addEventListener("click", () => switchView(btn.dataset.view));
+  });
+
+  function computeNextFinancialYearPages(ledgers) {
+    let latest = null;
+    ledgers.forEach(name => {
+      const m = String(name).match(/^(?:Receipt|Payment)_(\d{4})-(\d{2})$/i);
+      if (m) {
+        const y = Number(m[1]);
+        if (latest === null || y > latest) latest = y;
+      }
+    });
+    const now = new Date();
+    const currentStart = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+    const start = latest === null ? currentStart : Math.max(currentStart, latest + 1);
+    const fy = start + "-" + String((start + 1) % 100).padStart(2, "0");
+    pendingFyInfo = {
+      fy,
+      receiptName: "Receipt_" + fy,
+      paymentName: "Payment_" + fy
+    };
+    if ($("nextReceiptSheetName")) $("nextReceiptSheetName").textContent = pendingFyInfo.receiptName;
+    if ($("nextPaymentSheetName")) $("nextPaymentSheetName").textContent = pendingFyInfo.paymentName;
+  }
+
+  $("closeMismatchModalBtn").addEventListener("click", () => {
+    $("balanceMismatchModal").classList.remove("open");
+  });
+
+  $("balanceMismatchModal").addEventListener("click", e => {
+    if (e.target === $("balanceMismatchModal")) {
+      $("balanceMismatchModal").classList.remove("open");
+    }
+  });
+
+  /* ==================== MULTI-DATE/LOCATION & TEAM REPEATERS ==================== */
+  function addScheduleRow(tbodyEl, dateVal = "", placeVal = "", allowRemove = true) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><input type="text" class="sched-date-input" value="${escapeHtml(dateVal)}" placeholder="e.g. 15-12-2026 to 17-12-2026"></td>
+      <td><input type="text" class="sched-place-input" value="${escapeHtml(placeVal)}" placeholder="e.g. Moukhali Primary School Ground"></td>
+      <td style="text-align:center">${allowRemove ? '<button type="button" class="remove-row-btn" title="Remove row">×</button>' : ''}</td>
+    `;
+    if (allowRemove) {
+      tr.querySelector(".remove-row-btn").addEventListener("click", () => tr.remove());
+    }
+    tbodyEl.appendChild(tr);
+  }
+
+  function collectSchedulesFrom(tbodyEl) {
+    const out = [];
+    tbodyEl.querySelectorAll("tr").forEach(tr => {
+      const dateDuration = tr.querySelector(".sched-date-input").value.trim();
+      const place = tr.querySelector(".sched-place-input").value.trim();
+      if (dateDuration || place) {
+        out.push({ dateDuration, place });
+      }
+    });
+    return out;
+  }
+
+  function buildMemberOptionsHtml(placeholder) {
+    const activeMembers = cachedMembers.filter(m => String(m.status || "Active").toLowerCase() === "active");
+    const list = activeMembers.length ? activeMembers : cachedMembers;
+    return `<option value="">${escapeHtml(placeholder)}</option>` +
+      list.map(m => `<option value="${escapeHtml(m.email)}" data-name="${escapeHtml(m.name)}">${escapeHtml(m.name)} (${escapeHtml(m.email)})</option>`).join("");
+  }
+
+  function refreshTeamMemberDropdowns() {
+    document.querySelectorAll(".team-member-select").forEach(sel => {
+      const prev = sel.value;
+      const isLeader = sel.dataset.isTl === "1" || sel.id === "teamLeaderSelect";
+      sel.innerHTML = buildMemberOptionsHtml(isLeader ? "Select Team Leader…" : "Select Leader / Member…");
+      if (prev) sel.value = prev;
+    });
+  }
+
+  function addLeaderRowTo(tbodyEl, roleType = "Additional Leader", emailVal = "", workVal = "", allowRemove = true) {
+    const isTl = roleType === "Team Leader";
+    const tr = document.createElement("tr");
+    tr.setAttribute("data-role", isTl ? "Team Leader" : "Additional Leader");
+    tr.innerHTML = `
+      <td><span class="role-pill ${isTl ? "" : "other"}">${isTl ? "Team Leader" : "Leader / Member"}</span></td>
+      <td>
+        <select class="team-member-select" data-is-tl="${isTl ? "1" : "0"}">
+          ${buildMemberOptionsHtml(isTl ? "Select Team Leader…" : "Select Leader / Member…")}
+        </select>
+      </td>
+      <td>
+        <input type="text" class="team-work-input" value="${escapeHtml(workVal)}" placeholder="${isTl ? "e.g. Overall coordination & reporting" : "Assigned task / work distribution"}">
+      </td>
+      <td style="text-align:center">
+        ${allowRemove ? '<button type="button" class="remove-row-btn" title="Remove row">×</button>' : ''}
+      </td>
+    `;
+    if (emailVal) {
+      tr.querySelector(".team-member-select").value = emailVal;
+    }
+    if (allowRemove) {
+      tr.querySelector(".remove-row-btn").addEventListener("click", () => tr.remove());
+    }
+    tbodyEl.appendChild(tr);
+  }
+
+  function collectTeamFrom(tbodyEl) {
+    let teamLeader = { email: "", name: "", work: "" };
+    const otherLeaders = [];
+    tbodyEl.querySelectorAll("tr").forEach(tr => {
+      const role = tr.getAttribute("data-role");
+      const sel = tr.querySelector(".team-member-select");
+      const opt = sel.options[sel.selectedIndex];
+      const work = tr.querySelector(".team-work-input").value.trim();
+      const entry = {
+        email: sel.value,
+        name: opt ? (opt.getAttribute("data-name") || "") : "",
+        work
+      };
+      if (role === "Team Leader") {
+        teamLeader = entry;
+      } else if (entry.email || entry.work) {
+        otherLeaders.push(entry);
+      }
+    });
+    return { skipped: false, teamLeader, otherLeaders };
+  }
+
+  $("addCreateScheduleBtn").addEventListener("click", () => addScheduleRow($("createScheduleBody")));
+  $("addLeaderRowBtn").addEventListener("click", () => addLeaderRowTo($("teamAssignBody"), "Additional Leader"));
+  $("addEditScheduleBtn").addEventListener("click", () => addScheduleRow($("editScheduleBody")));
+  $("addEditLeaderBtn").addEventListener("click", () => addLeaderRowTo($("editTeamBody"), "Additional Leader"));
+
+  function resetCreateProgramForm() {
+    $("programForm").reset();
+    const sBody = $("createScheduleBody");
+    sBody.innerHTML = "";
+    addScheduleRow(sBody, "", "", false);
+
+    const tBody = $("teamAssignBody");
+    tBody.querySelectorAll('tr[data-role="Additional Leader"]').forEach(tr => tr.remove());
+    $("teamLeaderSelect").value = "";
+    $("teamLeaderWork").value = "";
+  }
+
+  /* ==================== EDIT PROGRAMME DETAILS ==================== */
+  function fillEditProgramForm(progName) {
+    const info = cachedProgramDetails[progName];
+    const docLink = $("editProgDocLink");
+    if (!info) {
+      $("editProgCost").value = "";
+      $("editProgDetails").value = "";
+      $("editScheduleBody").innerHTML = "";
+      $("editTeamBody").innerHTML = "";
+      docLink.hidden = true;
+      return;
+    }
+
+    $("editProgCost").value = info.estimatedCost || "";
+    $("editProgDetails").value = info.projectDetails || "";
+
+    if (info.docUrl) {
+      docLink.href = info.docUrl;
+      docLink.hidden = false;
+    } else {
+      docLink.hidden = true;
+    }
+
+    const sBody = $("editScheduleBody");
+    sBody.innerHTML = "";
+    if (Array.isArray(info.schedules) && info.schedules.length) {
+      info.schedules.forEach((s, i) => addScheduleRow(sBody, s.dateDuration, s.place, i > 0));
+    } else {
+      addScheduleRow(sBody, "", "", false);
+    }
+
+    const tBody = $("editTeamBody");
+    tBody.innerHTML = "";
+    const team = Array.isArray(info.team) ? info.team : [];
+    const tl = team.find(t => t.role === "Team Leader");
+    addLeaderRowTo(tBody, "Team Leader", tl ? tl.email : "", tl ? tl.work : "", false);
+    team.filter(t => t.role !== "Team Leader").forEach(m => {
+      addLeaderRowTo(tBody, "Additional Leader", m.email, m.work, true);
+    });
+
+    const isFinal = info.docStatus === "Closed & Final";
+    $("saveEditProgramBtn").disabled = isFinal;
+    if (isFinal) {
+      showStatus("editProgramStatus", "This programme document is Closed & Final and cannot be modified.", "error");
+    } else {
+      $("editProgramStatus").className = "status";
+    }
+  }
+
+  $("editProgSelect").addEventListener("change", e => fillEditProgramForm(e.target.value));
+
+  $("editProgramForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("editProgSelect").value;
+    if (!name) return;
+
+    const meta = {
+      projectDetails: $("editProgDetails").value.trim(),
+      estimatedCost: Number($("editProgCost").value || 0),
+      schedules: collectSchedulesFrom($("editScheduleBody"))
+    };
+    const team = collectTeamFrom($("editTeamBody"));
+
+    $("saveEditProgramBtn").disabled = true;
+    try {
+      const res = await api("adminUpdateProgramMeta", { name, team, meta });
+      showStatus("editProgramStatus", res.message, "ok");
+      await loadAdminData();
+      $("editProgSelect").value = name;
+      fillEditProgramForm(name);
+    } catch (err) {
+      showStatus("editProgramStatus", err.message, "error");
+    } finally {
+      $("saveEditProgramBtn").disabled = false;
+    }
+  });
+
+  /* ==================== BANK SCROLL VIEW ==================== */
+  function renderBankScrollTable() {
+    const fromVal = $("bankDateFrom").value;
+    const toVal = $("bankDateTo").value;
+    const txFilter = $("bankTxFilter").value;
+    const q = $("bankSearchInput").value.trim().toLowerCase();
+
+    const filtered = cachedBankRows.filter(r => {
+      if (txFilter === "credit" && !(r.credit > 0)) return false;
+      if (txFilter === "debit" && !(r.debit > 0)) return false;
+      if (fromVal && r.isoDate && r.isoDate < fromVal) return false;
+      if (toVal && r.isoDate && r.isoDate > toVal) return false;
+      if (q) {
+        const hay = [r.date, r.ref, r.program, r.party, r.particulars, r.mode].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      $("bankScrollBody").innerHTML = '<tr><td colspan="10" class="hint">No Bank Scroll transactions match the selected filters.</td></tr>';
+      $("bankScrollFoot").hidden = true;
+      return;
+    }
+
+    let sumCredit = 0;
+    let sumDebit = 0;
+
+    $("bankScrollBody").innerHTML = filtered.map((r, idx) => {
+      sumCredit += Number(r.credit || 0);
+      sumDebit += Number(r.debit || 0);
+      const docLink = r.pdfUrl
+        ? `<a class="pdf-link" href="${escapeHtml(r.pdfUrl)}" target="_blank" rel="noopener">View PDF</a>`
+        : "—";
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(r.date)}</td>
+        <td><strong>${escapeHtml(r.ref)}</strong></td>
+        <td>${escapeHtml(r.program || "—")}</td>
+        <td>${escapeHtml(r.party || "—")}</td>
+        <td>${escapeHtml(r.particulars)}</td>
+        <td class="num amt-credit">${r.credit > 0 ? money(r.credit) : "—"}</td>
+        <td class="num amt-debit">${r.debit > 0 ? money(r.debit) : "—"}</td>
+        <td class="num"><strong>${money(r.balance)}</strong></td>
+        <td>${docLink}</td>
+      </tr>`;
+    }).join("");
+
+    $("bankFootCredit").textContent = money(sumCredit);
+    $("bankFootDebit").textContent = money(sumDebit);
+    $("bankFootNet").textContent = money(sumCredit - sumDebit);
+    $("bankScrollFoot").hidden = false;
+  }
+
+  async function loadBankScroll() {
+    $("bankScrollStatus").className = "status";
+    $("bankScrollBody").innerHTML = '<tr><td colspan="10" class="hint">Loading Bank Scroll records…</td></tr>';
+    $("bankScrollFoot").hidden = true;
+
+    try {
+      const res = await api("adminGetBankScroll");
+      cachedBankRows = Array.isArray(res.rows) ? res.rows : [];
+
+      const creditCount = cachedBankRows.filter(r => r.credit > 0).length;
+      const debitCount = cachedBankRows.filter(r => r.debit > 0).length;
+
+      $("bankScrollSub").textContent = `Sheet: ${res.sheetName || "Bank Scroll"} · ${cachedBankRows.length} total transaction${cachedBankRows.length === 1 ? "" : "s"}`;
+      $("bankTotalCredit").textContent = money(res.totalCredit);
+      $("bankTotalDebit").textContent = money(res.totalDebit);
+      $("bankClosingBalance").textContent = money(res.closingBalance);
+      $("bankCreditCount").textContent = `${creditCount} credit entr${creditCount === 1 ? "y" : "ies"}`;
+      $("bankDebitCount").textContent = `${debitCount} debit entr${debitCount === 1 ? "y" : "ies"}`;
+
+      renderBankScrollTable();
+    } catch (err) {
+      showStatus("bankScrollStatus", err.message, "error");
+      $("bankScrollBody").innerHTML = '<tr><td colspan="10" class="hint">Could not load Bank Scroll records.</td></tr>';
+    }
+  }
+
+  $("refreshBankScrollBtn").addEventListener("click", loadBankScroll);
+  $("bankDateFrom").addEventListener("change", renderBankScrollTable);
+  $("bankDateTo").addEventListener("change", renderBankScrollTable);
+  $("bankTxFilter").addEventListener("change", renderBankScrollTable);
+  $("bankSearchInput").addEventListener("input", renderBankScrollTable);
+  $("clearBankFiltersBtn").addEventListener("click", () => {
+    $("bankDateFrom").value = "";
+    $("bankDateTo").value = "";
+    $("bankTxFilter").value = "all";
+    $("bankSearchInput").value = "";
+    renderBankScrollTable();
+  });
+
+  async function generateFinalBalanceSheetFor(programName, buttonEl) {
+    buttonEl.disabled = true;
+    const statusEl = $("finalLedgerStatus");
+    statusEl.className = "status";
+
+    try {
+      const res = await api("adminGenerateFinalLedger", { name: programName });
+      statusEl.innerHTML = `Unified Final Programme Ledger &amp; Document PDF generated for <strong>${escapeHtml(programName)}</strong>.<br>` +
+        `Total Receipt: <strong>${money(res.totalReceipt)}</strong> · ` +
+        `Total Expense: <strong>${money(res.totalPayment)}</strong> · ` +
+        `Closing Balance: <strong>${money(res.closingBalance)}</strong><br><br>` +
+        `<a href="${escapeHtml(res.pdfUrl)}" target="_blank" rel="noopener">Open / Download 3-Page Final Programme Dossier PDF →</a>`;
+      statusEl.className = "status show ok";
+    } catch (err) {
+      showStatus("finalLedgerStatus", err.message, "error");
+    } finally {
+      buttonEl.disabled = false;
+    }
+  }
+
+  async function loadAdminData() {
+    showGlobalError("");
+    try {
+      const data = await api("adminGetData");
+      cachedMembers = Array.isArray(data.members) ? data.members : [];
+      cachedProgramDetails = data.programDetails || {};
+      refreshTeamMemberDropdowns();
+
+      let programs = Array.isArray(data.programs) ? data.programs : [];
+      const closedPrograms = Array.isArray(data.closedPrograms) ? data.closedPrograms : [];
+      const ledgers = Array.isArray(data.ledgers) ? data.ledgers : [];
+
+      if (!programs.length && !closedPrograms.length) {
+        try {
+          const fallback = await api("getPrograms");
+          if (Array.isArray(fallback.programs)) programs = fallback.programs;
+        } catch (e) {}
+      }
+
+      const allPrograms = [...programs, ...closedPrograms].sort((a, b) => a.localeCompare(b));
+      computeNextFinancialYearPages(ledgers);
+
+      $("programList").innerHTML = programs.length
+        ? programs.map(p => `<span class="pill">${escapeHtml(p)}</span>`).join("")
+        : '<span class="hint">No active programme sheets found.</span>';
+
+      const prevEditProg = $("editProgSelect").value;
+      $("editProgSelect").innerHTML = '<option value="">Choose a programme…</option>' +
+        allPrograms.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+      if (prevEditProg && allPrograms.includes(prevEditProg)) {
+        $("editProgSelect").value = prevEditProg;
+      }
+
+      $("closeProgramSelect").innerHTML = '<option value="">Choose an active programme…</option>' +
+        programs.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+
+      $("reopenProgramSelect").innerHTML = '<option value="">Choose a closed programme…</option>' +
+        closedPrograms.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join("");
+
+      $("closedProgramPills").innerHTML = closedPrograms.length
+        ? closedPrograms.map(p => `<span class="pill closed">${escapeHtml(p)} (Closed)</span>`).join("")
+        : '<span class="hint">No programmes have been closed yet.</span>';
+
+      const grid = $("closedProgramsGrid");
+      if (closedPrograms.length) {
+        grid.innerHTML = "";
+        closedPrograms.forEach(p => {
+          const info = cachedProgramDetails[p] || {};
+          const docStatus = info.docStatus || "Active";
+          const isDocFinal = docStatus === "Closed & Final";
+          const docBadgeClass = isDocFinal
+            ? "doc-final"
+            : (docStatus === "Conclusion Pending Approval" ? "doc-pending" : "");
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "closed-item-btn" + (isDocFinal ? "" : " blocked");
+          btn.disabled = !isDocFinal;
+          btn.innerHTML = `
+            <div class="tags-row">
+              <span class="tag">Ledger Closed</span>
+              <span class="tag ${docBadgeClass}">Doc: ${escapeHtml(docStatus)}</span>
+            </div>
+            <strong>${escapeHtml(p)}</strong>
+            <span class="act">${isDocFinal
+              ? "Generate Unified Final Ledger & Document PDF →"
+              : "Awaiting Admin Approval of Programme Document"}</span>
+          `;
+          if (isDocFinal) {
+            btn.addEventListener("click", () => generateFinalBalanceSheetFor(p, btn));
+          }
+          grid.appendChild(btn);
+        });
+      } else {
+        grid.innerHTML = '<span class="hint">No closed programme sheets available. Use "Mark Close / Reopen Programme" first.</span>';
+      }
+
+      $("ledgerList").innerHTML = ledgers.length
+        ? ledgers.map(l => `<span class="pill">${escapeHtml(l)}</span>`).join("")
+        : '<span class="hint">No financial year ledgers found.</span>';
+
+      $("modSelect").innerHTML = '<option value="">Choose a member…</option>' +
+        cachedMembers.map(m => `<option value="${escapeHtml(m.email)}">${escapeHtml(m.name)} (${escapeHtml(m.email)})</option>`).join("");
+
+      $("membersTableBody").innerHTML = cachedMembers.length
+        ? cachedMembers.map(m => {
+            const active = String(m.status || "Active").toLowerCase() === "active";
+            const initial = escapeHtml((m.name || "M").trim().charAt(0).toUpperCase());
+            const avatarHtml = m.photoUrl
+              ? `<div class="member-avatar"><img src="${escapeHtml(m.photoUrl)}" alt="${escapeHtml(m.name)}" onerror="this.parentElement.textContent='${initial}'"></div>`
+              : `<div class="member-avatar">${initial}</div>`;
+            return `<tr>
+              <td><div class="member-cell">${avatarHtml}<strong>${escapeHtml(m.name)}</strong></div></td>
+              <td>${escapeHtml(m.fatherName || "—")}</td>
+              <td>${escapeHtml(m.qualification || "—")}</td>
+              <td>${escapeHtml(m.hobby || "—")}</td>
+              <td>${escapeHtml(m.address || "—")}</td>
+              <td>${escapeHtml(m.email)}</td>
+              <td>${escapeHtml(m.role)}</td>
+              <td><span class="badge ${active ? "" : "inactive"}">${escapeHtml(m.status || "Active")}</span></td>
+              <td><button class="mini-btn" type="button" data-edit-email="${escapeHtml(m.email)}">Edit</button></td>
+            </tr>`;
+          }).join("")
+        : '<tr><td colspan="9" class="hint">No members found in the Admin sheet.</td></tr>';
+
+      document.querySelectorAll("[data-edit-email]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const email = btn.getAttribute("data-edit-email");
+          const memberMenu = $("menu-members");
+          memberMenu.classList.add("open");
+          memberMenu.querySelector(".menu-toggle").setAttribute("aria-expanded", "true");
+          $("modSelect").value = email;
+          fillModifyForm(email);
+          switchView("modifyMember");
+        });
+      });
+    } catch (err) {
+      showGlobalError(err.message);
+      $("programList").innerHTML = '<span class="hint">Unable to load programmes.</span>';
+      $("ledgerList").innerHTML = '<span class="hint">Unable to load ledgers.</span>';
+      $("membersTableBody").innerHTML = `<tr><td colspan="9" class="hint">${escapeHtml(err.message)}</td></tr>`;
+      if (/session|expired/i.test(err.message)) {
+        sessionStorage.clear();
+        location.replace("Index.html");
+      }
+    }
+  }
+
+  function fillModifyForm(email) {
+    const m = cachedMembers.find(x => x.email.toLowerCase() === String(email).toLowerCase());
+    if (!m) return;
+    modPhotoDataUrl = "";
+    $("modPhotoInput").value = "";
+    $("modName").value = m.name || "";
+    $("modFatherName").value = m.fatherName || "";
+    $("modEmail").value = m.email || "";
+    $("modStatus").value = m.status || "Active";
+    $("modDob").value = m.dob || "";
+    $("modQualification").value = m.qualification || "";
+    $("modHobby").value = m.hobby || "";
+    $("modAddress").value = m.address || "";
+
+    const roleTokens = String(m.role || "")
+      .split(/[,;|]+/)
+      .map(s => s.trim().toLowerCase())
+      .filter(Boolean);
+    const isFullAdmin = roleTokens.includes("admin") || roleTokens.includes("administrator") || roleTokens.includes("super admin");
+    document.querySelectorAll('input[name="modCardRole"]').forEach(cb => {
+      const valLow = cb.value.toLowerCase();
+      cb.checked = isFullAdmin ? (valLow === "admin") : roleTokens.includes(valLow);
+    });
+
+    const preview = $("modPhotoPreview");
+    if (m.photoUrl) {
+      preview.innerHTML = `<img src="${escapeHtml(m.photoUrl)}" alt="${escapeHtml(m.name)}" onerror="this.parentElement.textContent='👤'">`;
+    } else {
+      preview.textContent = "👤";
+    }
+  }
+
+  $("modSelect").addEventListener("change", e => fillModifyForm(e.target.value));
+  $("refreshMembersBtn").addEventListener("click", loadAdminData);
+
+  // 1. Create Program Ledger & Google Doc
+  async function submitCreateProgram(skipTeam) {
+    const name = $("programName").value.trim();
+    if (!name) {
+      $("programName").reportValidity();
+      return;
+    }
+    const metaPayload = {
+      projectDetails: $("programProjectDetails").value.trim(),
+      estimatedCost: Number($("programEstimatedCost").value || 0),
+      schedules: collectSchedulesFrom($("createScheduleBody"))
+    };
+    const teamPayload = skipTeam ? { skipped: true } : collectTeamFrom($("teamAssignBody"));
+
+    $("programBtn").disabled = true;
+    $("skipProgramTeamBtn").disabled = true;
+    try {
+      const res = await api("adminCreateProgram", { name, team: teamPayload, meta: metaPayload });
+      const statusEl = $("programStatus");
+      statusEl.innerHTML = escapeHtml(res.message) + (res.docUrl
+        ? ` <a href="${escapeHtml(res.docUrl)}" target="_blank" rel="noopener">Open Google Doc ↗</a>`
+        : "");
+      statusEl.className = "status show ok";
+      resetCreateProgramForm();
+      await loadAdminData();
+    } catch (err) {
+      showStatus("programStatus", err.message, "error");
+    } finally {
+      $("programBtn").disabled = false;
+      $("skipProgramTeamBtn").disabled = false;
+    }
+  }
+
+  $("programForm").addEventListener("submit", e => {
+    e.preventDefault();
+    submitCreateProgram(false);
+  });
+
+  $("skipProgramTeamBtn").addEventListener("click", () => {
+    submitCreateProgram(true);
+  });
+
+  // 2. Open Confirmation Dialog for Financial Year Ledgers
+  $("createBothLedgersBtn").addEventListener("click", () => {
+    $("modalFyLabel").textContent = "FY " + pendingFyInfo.fy;
+    $("modalReceiptSheet").textContent = pendingFyInfo.receiptName;
+    $("modalPaymentSheet").textContent = pendingFyInfo.paymentName;
+    $("confirmLedgerModal").classList.add("open");
+  });
+
+  $("cancelLedgerModalBtn").addEventListener("click", () => {
+    $("confirmLedgerModal").classList.remove("open");
+  });
+
+  $("confirmLedgerModal").addEventListener("click", e => {
+    if (e.target === $("confirmLedgerModal")) {
+      $("confirmLedgerModal").classList.remove("open");
+    }
+  });
+
+  $("confirmLedgerModalBtn").addEventListener("click", async () => {
+    $("confirmLedgerModal").classList.remove("open");
+    $("createBothLedgersBtn").disabled = true;
+    try {
+      const res = await api("adminCreateBothLedgers");
+      showStatus("ledgerStatus", res.message, "ok");
+      await loadAdminData();
+    } catch (err) {
+      showStatus("ledgerStatus", err.message, "error");
+    } finally {
+      $("createBothLedgersBtn").disabled = false;
+    }
+  });
+
+  // 3a. Mark Close Programme
+  $("closeProgramForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("closeProgramSelect").value;
+    if (!name) return;
+    if (!window.confirm(`Mark "${name}" as closed? Its sheet will be locked and hidden from Receipt Generation.`)) return;
+    $("closeProgramBtn").disabled = true;
+    $("closeProgramStatus").className = "status";
+
+    try {
+      const res = await api("adminCloseProgram", { name });
+      if (res.balanced === false) {
+        $("mismatchReceipt").textContent = money(res.totalReceipt);
+        $("mismatchExpense").textContent = money(res.totalPayment);
+        $("mismatchBalance").textContent = money(res.closingBalance);
+        $("balanceMismatchModal").classList.add("open");
+        return;
+      }
+      showStatus("closeProgramStatus", res.message, "ok");
+      await loadAdminData();
+    } catch (err) {
+      showStatus("closeProgramStatus", err.message, "error");
+    } finally {
+      $("closeProgramBtn").disabled = false;
+    }
+  });
+
+  // 3b. Reopen Closed Programme
+  $("reopenProgramForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("reopenProgramSelect").value;
+    if (!name) return;
+    if (!window.confirm(`Reopen "${name}"? Its sheet will be unlocked and shown again in Receipt & Payment Generation.`)) return;
+    $("reopenProgramBtn").disabled = true;
+    $("reopenProgramStatus").className = "status";
+    try {
+      const res = await api("adminReopenProgram", { name });
+      showStatus("reopenProgramStatus", res.message, "ok");
+      await loadAdminData();
+    } catch (err) {
+      showStatus("reopenProgramStatus", err.message, "error");
+    } finally {
+      $("reopenProgramBtn").disabled = false;
+    }
+  });
+
+  // 4. Add Member
+  $("addMemberForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    $("addMemberBtn").disabled = true;
+    try {
+      const res = await api("adminAddMember", {
+        member: {
+          name: $("addName").value.trim(),
+          fatherName: $("addFatherName").value.trim(),
+          email: $("addEmail").value.trim(),
+          role: $("addRole").value,
+          status: $("addStatus").value,
+          dob: $("addDob").value,
+          qualification: $("addQualification").value.trim(),
+          hobby: $("addHobby").value.trim(),
+          address: $("addAddress").value.trim(),
+          photoData: addPhotoDataUrl
+        }
+      });
+      showStatus("addMemberStatus", res.message, "ok");
+      $("addMemberForm").reset();
+      addPhotoDataUrl = "";
+      $("addPhotoPreview").textContent = "👤";
+      await loadAdminData();
+    } catch (err) {
+      showStatus("addMemberStatus", err.message, "error");
+    } finally {
+      $("addMemberBtn").disabled = false;
+    }
+  });
+
+  // 5. Modify Member
+  $("modifyMemberForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const originalEmail = $("modSelect").value;
+    if (!originalEmail) {
+      showStatus("modMemberStatus", "Please select a member first.", "error");
+      return;
+    }
+    const selectedRoles = Array.from(document.querySelectorAll('input[name="modCardRole"]:checked')).map(cb => cb.value);
+    if (!selectedRoles.length) {
+      showStatus("modMemberStatus", "Select at least one Dashboard card role for this member.", "error");
+      return;
+    }
+    const roleValue = selectedRoles.includes("Admin") ? "Admin" : selectedRoles.join(", ");
+
+    $("modMemberBtn").disabled = true;
+    try {
+      const res = await api("adminUpdateMember", {
+        member: {
+          originalEmail,
+          name: $("modName").value.trim(),
+          fatherName: $("modFatherName").value.trim(),
+          email: $("modEmail").value.trim(),
+          role: roleValue,
+          status: $("modStatus").value,
+          dob: $("modDob").value,
+          qualification: $("modQualification").value.trim(),
+          hobby: $("modHobby").value.trim(),
+          address: $("modAddress").value.trim(),
+          photoData: modPhotoDataUrl
+        }
+      });
+      showStatus("modMemberStatus", res.message, "ok");
+      modPhotoDataUrl = "";
+      await loadAdminData();
+    } catch (err) {
+      showStatus("modMemberStatus", err.message, "error");
+    } finally {
+      $("modMemberBtn").disabled = false;
+    }
+  });
+
+  loadAdminData();
+})();
+</script>
+</body>
+</html>

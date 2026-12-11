@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#174f37">
+  <title>Balance Sheet View | Vidyanagar Proyaas</title>
+  <style>
+    :root{
+      --green-950:#123b2a;--green-900:#174f37;--green-800:#205c40;
+      --green-700:#2c7650;--green-100:#eaf4ec;--green-50:#f5faf5;
+      --gold:#b99a52;--ink:#20382b;--muted:#718176;--line:#dce8de;--white:#fff;
+      --shadow:0 18px 55px rgba(24,70,46,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;min-height:100vh;color:var(--ink);position:relative;overflow-x:hidden;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:
+        radial-gradient(ellipse at 8% 8%,rgba(117,169,117,.14),transparent 32%),
+        radial-gradient(ellipse at 94% 90%,rgba(117,169,117,.13),transparent 30%),
+        #f3f8f3;
+    }
+    .leaf-watermark{position:fixed;pointer-events:none;z-index:0;user-select:none}
+    .leaf-tr{width:250px;height:250px;right:-40px;top:60px;opacity:.08;transform:rotate(-16deg)}
+    .leaf-bl{width:210px;height:210px;left:-40px;bottom:-30px;opacity:.07;transform:rotate(24deg)}
+
+    .topbar{
+      min-height:76px;padding:12px clamp(16px,5vw,64px);display:flex;
+      align-items:center;justify-content:space-between;gap:16px;
+      background:rgba(255,255,255,.93);border-bottom:1px solid var(--line);
+      position:sticky;top:0;z-index:15;backdrop-filter:blur(12px)
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:0}
+    .brand img{width:48px;height:48px;object-fit:contain}
+    .brand-name{font-size:16px;font-weight:850;letter-spacing:-.03em;color:var(--green-950)}
+    .brand-sub{display:block;margin-top:3px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:#829187}
+    .back{
+      text-decoration:none;color:var(--green-800);font-size:12px;font-weight:800;
+      border:1px solid var(--line);background:#fff;border-radius:999px;
+      padding:10px 16px;white-space:nowrap;transition:.15s
+    }
+    .back:hover{background:var(--green-50);border-color:#b9d4bf}
+
+    main{position:relative;z-index:1;width:min(1160px,calc(100% - 32px));margin:36px auto 64px}
+    .intro{margin-bottom:22px}
+    .eyebrow{font-size:10px;font-weight:900;letter-spacing:.18em;color:var(--green-700);text-transform:uppercase}
+    h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.055em;color:var(--green-950);margin:8px 0 7px}
+    .intro p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+
+    .card{
+      background:rgba(255,255,255,.97);border:1px solid var(--line);
+      border-radius:20px;box-shadow:var(--shadow);overflow:hidden
+    }
+    .card::before{
+      content:"";display:block;height:4px;
+      background:linear-gradient(90deg,var(--green-900) 0 74%,var(--gold) 74% 100%)
+    }
+    .card-head{
+      padding:20px 24px 16px;border-bottom:1px solid #edf2ed;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px
+    }
+    .head-left{display:flex;align-items:center;gap:12px}
+    .head-icon{
+      width:38px;height:38px;border-radius:12px;background:var(--green-100);
+      display:grid;place-items:center;color:var(--green-800);font-size:18px
+    }
+    .card-head h2{font-size:15px;margin:0;color:var(--green-950)}
+    .card-head p{font-size:11px;color:var(--muted);margin:4px 0 0}
+    .card-body{padding:22px 24px 26px}
+
+    .controls{
+      display:grid;grid-template-columns:minmax(240px,1.3fr) minmax(180px,.8fr) minmax(180px,.9fr) auto;
+      gap:14px;align-items:end
+    }
+    label{display:block;font-size:10px;font-weight:900;letter-spacing:.09em;color:#526b59;margin:0 0 7px;text-transform:uppercase}
+    select,input{
+      width:100%;height:45px;border:1px solid #d8e4da;border-radius:10px;
+      background:#fff;padding:0 13px;color:#243d2c;font:inherit;font-size:13px;
+      outline:none;transition:border-color .15s,box-shadow .15s
+    }
+    select:focus,input:focus{border-color:#5b9a70;box-shadow:0 0 0 3px rgba(91,154,112,.13)}
+    .refresh-btn{
+      height:45px;border:1px solid #cde2d1;background:var(--green-50);color:var(--green-900);
+      border-radius:10px;padding:0 16px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap
+    }
+    .refresh-btn:hover{background:var(--green-100)}
+
+    .kpi-grid{
+      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:22px 0
+    }
+    .kpi{
+      border:1px solid #dce8de;border-radius:16px;padding:18px 20px;
+      background:linear-gradient(145deg,#fbfefb,#f3f9f3)
+    }
+    .kpi.balance{background:linear-gradient(135deg,#123b2a,#236645);color:#fff;border-color:#174f37}
+    .kpi small{
+      display:block;font-size:10px;font-weight:900;letter-spacing:.11em;
+      text-transform:uppercase;color:#5c7564
+    }
+    .kpi.balance small{color:#bfe0c8}
+    .kpi strong{
+      display:block;font-size:24px;letter-spacing:-.04em;margin-top:8px;
+      color:var(--green-950);font-variant-numeric:tabular-nums
+    }
+    .kpi.balance strong{color:#fff}
+    .kpi span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+    .kpi.balance span{color:#d8ede0}
+
+    .status-pill{
+      display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+      font-size:11px;font-weight:800;background:var(--green-100);color:var(--green-900)
+    }
+    .status-pill.closed{background:#fff0ee;color:#a33b30}
+
+    .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:#fff}
+    table{width:100%;border-collapse:collapse;font-size:12.5px}
+    th,td{padding:11px 13px;border-bottom:1px solid #edf2ed;text-align:left}
+    th{
+      font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;
+      color:#526b59;background:var(--green-50);white-space:nowrap
+    }
+    th.num,td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+    tbody tr:hover{background:#fafdfb}
+    tfoot td{background:var(--green-50);font-weight:850;color:var(--green-950);border-bottom:0}
+
+    .amt-rec{color:#1b6b41;font-weight:750}
+    .amt-pay{color:#a33b30;font-weight:750}
+    .pdf-link{
+      display:inline-block;padding:4px 9px;border-radius:7px;background:var(--green-100);
+      color:var(--green-900);text-decoration:none;font-size:11px;font-weight:800
+    }
+    .pdf-link:hover{background:#d6ebd9}
+    .empty{padding:28px 16px;text-align:center;color:var(--muted);font-size:13px}
+    .error-box{
+      display:none;margin-top:14px;padding:12px 14px;border-radius:10px;
+      background:#fff0ee;color:#a33b30;border:1px solid #f4d4d0;font-size:12.5px
+    }
+    .error-box.show{display:block}
+
+    @media(max-width:860px){
+      .controls{grid-template-columns:1fr 1fr}
+      .kpi-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:540px){
+      .controls{grid-template-columns:1fr}
+      .topbar{min-height:66px}.brand img{width:40px;height:40px}
+      .brand-name{font-size:14px}.card-body{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <svg class="leaf-watermark leaf-tr" viewBox="0 0 554 554" aria-hidden="true">
+    <path d="M277 24 C190 105 58 154 55 286 C52 421 151 520 277 530 C403 520 502 421 499 286 C496 154 364 105 277 24Z" fill="#17633b"/>
+    <path d="M277 24 C208 119 126 184 126 297 C126 399 193 470 277 477 C361 470 428 399 428 297 C428 184 346 119 277 24Z" fill="#74bd35"/>
+    <path d="M277 24 C277 24 277 443 277 496" fill="none" stroke="#176b3e" stroke-width="13" stroke-linecap="round"/>
+  </svg>
+  <svg class="leaf-watermark leaf-bl" viewBox="0 0 554 554" aria-hidden="true">
+    <path d="M277 24 C190 105 58 154 55 286 C52 421 151 520 277 530 C403 520 502 421 499 286 C496 154 364 105 277 24Z" fill="#17633b"/>
+    <path d="M277 24 C208 119 126 184 126 297 C126 399 193 470 277 477 C361 470 428 399 428 297 C428 184 346 119 277 24Z" fill="#74bd35"/>
+    <path d="M277 24 C277 24 277 443 277 496" fill="none" stroke="#176b3e" stroke-width="13" stroke-linecap="round"/>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Vidyanagar Proyaas logo" onerror="this.style.display='none'">
+      <div><div class="brand-name">Vidyanagar Proyaas</div><span class="brand-sub">Balance sheet view</span></div>
+    </div>
+    <a class="back" href="Dashboard.html">← Return to Dashboard</a>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div class="eyebrow">Finance · Programme ledger inspection</div>
+      <h1>Balance Sheet View</h1>
+      <p>Select a programme sheet to inspect all incoming receipts, outgoing payments, and the current balance in hand.</p>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="head-left">
+          <div class="head-icon">▥</div>
+          <div>
+            <h2 id="sheetHeading">Programme Ledger Summary</h2>
+            <p id="sheetSub">Choose a programme sheet below to view its financial position.</p>
+          </div>
+        </div>
+        <span class="status-pill" id="programStatusBadge" hidden>● Active Programme</span>
+      </div>
+
+      <div class="card-body">
+        <div class="controls">
+          <div>
+            <label for="programSelect">Programme / Project Sheet *</label>
+            <select id="programSelect">
+              <option value="">Loading programme sheets…</option>
+            </select>
+          </div>
+          <div>
+            <label for="typeFilter">Transaction Filter</label>
+            <select id="typeFilter">
+              <option value="all" selected>All Transactions</option>
+              <option value="receipt">Receipts Only (Credit)</option>
+              <option value="payment">Payments Only (Debit)</option>
+            </select>
+          </div>
+          <div>
+            <label for="searchInput">Search Particulars / Ref</label>
+            <input id="searchInput" type="search" placeholder="Filter by name, ref no, details…">
+          </div>
+          <button class="refresh-btn" id="refreshBtn" type="button">↻ Refresh</button>
+        </div>
+
+        <div class="error-box" id="errorBox" role="alert"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <small>Total Receipt (Credit)</small>
+            <strong id="kpiReceipt">₹ 0.00</strong>
+            <span id="kpiReceiptCount">0 receipt entries</span>
+          </div>
+          <div class="kpi">
+            <small>Total Payment / Expense (Debit)</small>
+            <strong id="kpiPayment">₹ 0.00</strong>
+            <span id="kpiPaymentCount">0 payment entries</span>
+          </div>
+          <div class="kpi balance">
+            <small>Balance in Hand</small>
+            <strong id="kpiBalance">₹ 0.00</strong>
+            <span>Total Receipt − Total Payment</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Ref No.</th>
+                <th>Party / Name</th>
+                <th>Particulars</th>
+                <th>Mode</th>
+                <th class="num">Receipt (₹)</th>
+                <th class="num">Payment (₹)</th>
+                <th class="num">Balance (₹)</th>
+                <th>Document</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr><td colspan="10" class="empty">Select a programme sheet to view receipts and payments.</td></tr>
+            </tbody>
+            <tfoot id="ledgerFoot" hidden>
+              <tr>
+                <td colspan="6">TOTAL</td>
+                <td class="num" id="footReceipt">₹ 0.00</td>
+                <td class="num" id="footPayment">₹ 0.00</td>
+                <td class="num" id="footBalance">₹ 0.00</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+(() => {
+  'use strict';
+  const API_URL = "https://script.google.com/macros/s/AKfycbzOn9PfeygrWPBrgbrh2oI85vpIfzK75CRcWKnoMFM2fYaMScvnN39Pw2R_uPtEM3h4VA/exec";
+  const token = sessionStorage.getItem("vp_session");
+  const $ = id => document.getElementById(id);
+
+  if (!token) {
+    location.replace("Index.html");
+    return;
+  }
+
+  let currentRows = [];
+
+  function money(n) {
+    return "₹ " + Number(n || 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  function showError(msg) {
+    const box = $("errorBox");
+    if (!msg) {
+      box.className = "error-box";
+      box.textContent = "";
+      return;
+    }
+    box.textContent = msg;
+    box.className = "error-box show";
+  }
+
+  async function api(action, data = {}) {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action, token, ...data })
+    });
+    if (!r.ok) throw new Error("Server error (" + r.status + ").");
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.message || "Request failed.");
+    return j;
+  }
+
+  function renderTable() {
+    const filter = $("typeFilter").value;
+    const query = $("searchInput").value.trim().toLowerCase();
+
+    const filtered = currentRows.filter(row => {
+      if (filter === "receipt" && !(row.receipt > 0)) return false;
+      if (filter === "payment" && !(row.payment > 0)) return false;
+      if (query) {
+        const hay = [row.date, row.ref, row.party, row.particulars, row.mode].join(" ").toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (!filtered.length) {
+      $("ledgerBody").innerHTML = '<tr><td colspan="10" class="empty">No matching transactions found for this selection.</td></tr>';
+      $("ledgerFoot").hidden = true;
+      return;
+    }
+
+    let sumRec = 0;
+    let sumPay = 0;
+
+    $("ledgerBody").innerHTML = filtered.map((r, idx) => {
+      sumRec += Number(r.receipt || 0);
+      sumPay += Number(r.payment || 0);
+      const pdfCell = r.pdfUrl
+        ? `<a class="pdf-link" href="${escapeHtml(r.pdfUrl)}" target="_blank" rel="noopener">View PDF</a>`
+        : "—";
+      return `<tr>
+        <td>${idx + 1}</td>
+        <td>${escapeHtml(r.date)}</td>
+        <td><strong>${escapeHtml(r.ref)}</strong></td>
+        <td>${escapeHtml(r.party || "—")}</td>
+        <td>${escapeHtml(r.particulars)}</td>
+        <td>${escapeHtml(r.mode || "—")}</td>
+        <td class="num amt-rec">${r.receipt > 0 ? money(r.receipt) : "—"}</td>
+        <td class="num amt-pay">${r.payment > 0 ? money(r.payment) : "—"}</td>
+        <td class="num"><strong>${money(r.balance)}</strong></td>
+        <td>${pdfCell}</td>
+      </tr>`;
+    }).join("");
+
+    $("footReceipt").textContent = money(sumRec);
+    $("footPayment").textContent = money(sumPay);
+    $("footBalance").textContent = money(sumRec - sumPay);
+    $("ledgerFoot").hidden = false;
+  }
+
+  async function loadProgramLedger(programName) {
+    showError("");
+    if (!programName) {
+      currentRows = [];
+      $("programStatusBadge").hidden = true;
+      $("kpiReceipt").textContent = "₹ 0.00";
+      $("kpiPayment").textContent = "₹ 0.00";
+      $("kpiBalance").textContent = "₹ 0.00";
+      $("kpiReceiptCount").textContent = "0 receipt entries";
+      $("kpiPaymentCount").textContent = "0 payment entries";
+      $("ledgerBody").innerHTML = '<tr><td colspan="10" class="empty">Select a programme sheet to view receipts and payments.</td></tr>';
+      $("ledgerFoot").hidden = true;
+      return;
+    }
+
+    $("ledgerBody").innerHTML = '<tr><td colspan="10" class="empty">Loading transactions for ' + escapeHtml(programName) + '…</td></tr>';
+    $("ledgerFoot").hidden = true;
+
+    try {
+      const res = await api("getProgramBalanceSheet", { program: programName });
+      currentRows = Array.isArray(res.rows) ? res.rows : [];
+
+      const recCount = currentRows.filter(r => r.receipt > 0).length;
+      const payCount = currentRows.filter(r => r.payment > 0).length;
+
+      $("sheetHeading").textContent = programName;
+      $("sheetSub").textContent = currentRows.length + " recorded transaction" + (currentRows.length === 1 ? "" : "s");
+      $("kpiReceipt").textContent = money(res.totalReceipt);
+      $("kpiPayment").textContent = money(res.totalPayment);
+      $("kpiBalance").textContent = money(res.closingBalance);
+      $("kpiReceiptCount").textContent = recCount + " receipt entr" + (recCount === 1 ? "y" : "ies");
+      $("kpiPaymentCount").textContent = payCount + " payment entr" + (payCount === 1 ? "y" : "ies");
+
+      const badge = $("programStatusBadge");
+      badge.hidden = false;
+      if (res.isClosed) {
+        badge.className = "status-pill closed";
+        badge.textContent = "⊘ Closed Programme";
+      } else {
+        badge.className = "status-pill";
+        badge.textContent = "● Active Programme";
+      }
+
+      renderTable();
+    } catch (err) {
+      showError(err.message);
+      $("ledgerBody").innerHTML = '<tr><td colspan="10" class="empty">Could not load ledger details.</td></tr>';
+      if (/session|expired/i.test(err.message)) {
+        sessionStorage.clear();
+        location.replace("Index.html");
+      }
+    }
+  }
+
+  async function init() {
+    showError("");
+    try {
+      const data = await api("getBalanceSheetPrograms");
+      const active = Array.isArray(data.programs) ? data.programs : [];
+      const closed = Array.isArray(data.closedPrograms) ? data.closedPrograms : [];
+
+      const sel = $("programSelect");
+      sel.replaceChildren(new Option("Select a programme sheet…", ""));
+
+      active.forEach(name => sel.add(new Option(name, name)));
+      closed.forEach(name => sel.add(new Option(name + " [Closed]", name)));
+
+      if (!active.length && !closed.length) {
+        sel.replaceChildren(new Option("No programme sheets found", ""));
+      }
+    } catch (err) {
+      showError(err.message);
+      $("programSelect").replaceChildren(new Option("Unable to load programmes", ""));
+    }
+  }
+
+  $("programSelect").addEventListener("change", e => loadProgramLedger(e.target.value));
+  $("typeFilter").addEventListener("change", renderTable);
+  $("searchInput").addEventListener("input", renderTable);
+  $("refreshBtn").addEventListener("click", () => {
+    const current = $("programSelect").value;
+    if (current) loadProgramLedger(current);
+    else init();
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>
