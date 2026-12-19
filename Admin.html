@@ -213,6 +213,58 @@
     }
     .member-avatar img{width:100%;height:100%;object-fit:cover}
 
+    /* View Members Search & Clickable Profile Trigger */
+    .member-search-bar{
+      display:flex;align-items:center;gap:10px;margin-bottom:14px
+    }
+    .member-search-bar input{
+      flex:1;height:42px;font-size:13px
+    }
+    .member-link-trigger{
+      display:flex;align-items:center;gap:10px;cursor:pointer;
+      background:transparent;border:0;padding:2px 0;font:inherit;
+      color:var(--green-950);text-align:left
+    }
+    .member-link-trigger:hover strong{
+      color:var(--green-700);text-decoration:underline
+    }
+    .member-link-trigger:hover .member-avatar{
+      border-color:var(--green-700);box-shadow:0 0 0 2px rgba(44,118,80,.18)
+    }
+
+    /* Member Profile Popup Modal */
+    .modal-box.wide-modal{width:min(680px,100%)}
+    .profile-hero{
+      display:flex;align-items:center;gap:18px;padding:16px;
+      background:var(--green-50);border:1px solid #dce8de;border-radius:14px;
+      margin-bottom:16px
+    }
+    .profile-hero-avatar{
+      width:82px;height:82px;border-radius:50%;border:2px solid var(--green-800);
+      background:#fff;display:grid;place-items:center;font-size:28px;
+      font-weight:900;color:var(--green-900);overflow:hidden;flex-shrink:0
+    }
+    .profile-hero-avatar img{width:100%;height:100%;object-fit:cover}
+    .profile-hero h4{margin:0 0 4px;font-size:18px;color:var(--green-950)}
+    .profile-hero p{margin:2px 0;font-size:12.5px;color:var(--muted)}
+    .profile-detail-grid{
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+      margin-bottom:16px
+    }
+    .profile-detail-item{
+      padding:9px 12px;border:1px solid #e4eee6;border-radius:10px;background:#fcfefc
+    }
+    .profile-detail-item.full{grid-column:1/-1}
+    .profile-detail-item small{
+      display:block;font-size:9.5px;font-weight:900;letter-spacing:.08em;
+      text-transform:uppercase;color:#5c7564;margin-bottom:3px
+    }
+    .profile-detail-item b{font-size:12.5px;color:var(--green-950);font-weight:750}
+    .assign-section-title{
+      font-size:10px;font-weight:900;letter-spacing:.10em;text-transform:uppercase;
+      color:#526b59;margin:14px 0 8px
+    }
+
     .submit{
       width:100%;height:49px;border:0;border-radius:11px;margin-top:18px;
       color:#fff;background:linear-gradient(105deg,#174f37,#2f8054);
@@ -368,7 +420,7 @@
         border-bottom:1px solid var(--line);padding-top:calc(var(--topbar-h) + 14px)
       }
       .workspace{margin-left:0;padding-top:16px;align-items:flex-start}
-      .fields,.preview-sheets,.filter-bar,.btn-row{grid-template-columns:1fr}.field.full{grid-column:auto}
+      .fields,.preview-sheets,.filter-bar,.btn-row,.profile-detail-grid{grid-template-columns:1fr}.field.full,.profile-detail-item.full{grid-column:auto}
       .workspace .leaf-top-right,.workspace .leaf-bottom-right{display:none}
     }
   </style>
@@ -878,6 +930,10 @@
               <input id="addEmail" type="email" required placeholder="member@example.com">
             </div>
             <div class="field">
+              <label for="addMobile">Mobile Number *</label>
+              <input id="addMobile" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+            </div>
+            <div class="field">
               <label for="addDob">Date of Birth</label>
               <input id="addDob" type="date">
             </div>
@@ -899,7 +955,7 @@
                 <option value="Admin">Admin (Full Access)</option>
               </select>
             </div>
-            <div class="field">
+            <div class="field full">
               <label for="addStatus">Status *</label>
               <select id="addStatus" required>
                 <option value="Active" selected>Active</option>
@@ -957,6 +1013,10 @@
               <input id="modEmail" type="email" required>
             </div>
             <div class="field">
+              <label for="modMobile">Mobile Number *</label>
+              <input id="modMobile" type="tel" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+            </div>
+            <div class="field">
               <label for="modDob">Date of Birth</label>
               <input id="modDob" type="date">
             </div>
@@ -964,7 +1024,7 @@
               <label for="modQualification">Highest Educational Qualification</label>
               <input id="modQualification" type="text">
             </div>
-            <div class="field">
+            <div class="field full">
               <label for="modHobby">Hobby</label>
               <input id="modHobby" type="text">
             </div>
@@ -1017,12 +1077,17 @@
         <button class="mini-btn" id="refreshMembersBtn" type="button">↻ Refresh</button>
       </div>
       <div class="card-body">
+        <div class="member-search-bar">
+          <input id="memberSearchInput" type="search" placeholder="Search member by name, email, mobile, role, qualification, hobby, or address…">
+          <button class="clear-btn" id="clearMemberSearchBtn" type="button">Clear</button>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Member</th>
                 <th>Father's Name</th>
+                <th>Mobile</th>
                 <th>Qualification</th>
                 <th>Hobby</th>
                 <th>Address</th>
@@ -1033,7 +1098,7 @@
               </tr>
             </thead>
             <tbody id="membersTableBody">
-              <tr><td colspan="9" class="hint">Loading members…</td></tr>
+              <tr><td colspan="10" class="hint">Loading members…</td></tr>
             </tbody>
           </table>
         </div>
@@ -1091,6 +1156,21 @@
     </div>
   </div>
 
+  <!-- Member Profile Details & Assignments Modal -->
+  <div class="modal-backdrop" id="memberProfileModal" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="modal-box wide-modal">
+      <div class="modal-head">
+        <div class="head-icon">👤</div>
+        <h3 id="memberModalTitle">Member Profile &amp; Assignments</h3>
+      </div>
+      <div class="modal-body" id="memberProfileModalBody"></div>
+      <div style="padding:0 22px 20px;display:flex;justify-content:flex-end;gap:10px">
+        <button class="btn-cancel" id="closeMemberModalBtn" type="button">Close</button>
+        <button class="btn-confirm" id="printMemberModalBtn" type="button">🖨 Print Profile</button>
+      </div>
+    </div>
+  </div>
+
 <script>
 (() => {
   'use strict';
@@ -1109,6 +1189,7 @@
   let pendingFyInfo = { fy: "", receiptName: "", paymentName: "" };
   let addPhotoDataUrl = "";
   let modPhotoDataUrl = "";
+  let activeProfileMember = null;
 
   function money(n) {
     return "₹ " + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1534,6 +1615,250 @@
     }
   }
 
+  /* ==================== VIEW MEMBERS SEARCH, PROFILE POPUP & PRINT ==================== */
+  function getMemberAssignments(email) {
+    const target = String(email || "").trim().toLowerCase();
+    const list = [];
+    Object.keys(cachedProgramDetails || {}).sort((a, b) => a.localeCompare(b)).forEach(progName => {
+      const info = cachedProgramDetails[progName] || {};
+      const team = Array.isArray(info.team) ? info.team : [];
+      team.forEach(t => {
+        if (String(t.email || "").trim().toLowerCase() === target) {
+          list.push({
+            program: progName,
+            role: t.role || "Member",
+            work: t.work || "—",
+            docStatus: info.docStatus || "Active"
+          });
+        }
+      });
+    });
+    return list;
+  }
+
+  function renderMembersTable() {
+    const query = ($("memberSearchInput") ? $("memberSearchInput").value : "").trim().toLowerCase();
+    const filtered = cachedMembers.filter(m => {
+      if (!query) return true;
+      const hay = [
+        m.name, m.email, m.mobile, m.role, m.status, m.fatherName,
+        m.qualification, m.hobby, m.address, m.dob
+      ].join(" ").toLowerCase();
+      return hay.includes(query);
+    });
+
+    if (!filtered.length) {
+      $("membersTableBody").innerHTML = query
+        ? '<tr><td colspan="10" class="hint">No members match your search.</td></tr>'
+        : '<tr><td colspan="10" class="hint">No members found in the Admin sheet.</td></tr>';
+      return;
+    }
+
+    $("membersTableBody").innerHTML = filtered.map(m => {
+      const active = String(m.status || "Active").toLowerCase() === "active";
+      const initial = escapeHtml((m.name || "M").trim().charAt(0).toUpperCase());
+      const avatarHtml = m.photoUrl
+        ? `<div class="member-avatar"><img src="${escapeHtml(m.photoUrl)}" alt="${escapeHtml(m.name)}" onerror="this.parentElement.textContent='${initial}'"></div>`
+        : `<div class="member-avatar">${initial}</div>`;
+      return `<tr>
+        <td>
+          <button type="button" class="member-link-trigger" data-view-email="${escapeHtml(m.email)}" title="View full profile & assignments">
+            ${avatarHtml}
+            <strong>${escapeHtml(m.name)}</strong>
+          </button>
+        </td>
+        <td>${escapeHtml(m.fatherName || "—")}</td>
+        <td>${escapeHtml(m.mobile || "—")}</td>
+        <td>${escapeHtml(m.qualification || "—")}</td>
+        <td>${escapeHtml(m.hobby || "—")}</td>
+        <td>${escapeHtml(m.address || "—")}</td>
+        <td>${escapeHtml(m.email)}</td>
+        <td>${escapeHtml(m.role)}</td>
+        <td><span class="badge ${active ? "" : "inactive"}">${escapeHtml(m.status || "Active")}</span></td>
+        <td><button class="mini-btn" type="button" data-edit-email="${escapeHtml(m.email)}">Edit</button></td>
+      </tr>`;
+    }).join("");
+
+    document.querySelectorAll("[data-view-email]").forEach(btn => {
+      btn.addEventListener("click", () => openMemberProfileModal(btn.getAttribute("data-view-email")));
+    });
+
+    document.querySelectorAll("[data-edit-email]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const email = btn.getAttribute("data-edit-email");
+        const memberMenu = $("menu-members");
+        memberMenu.classList.add("open");
+        memberMenu.querySelector(".menu-toggle").setAttribute("aria-expanded", "true");
+        $("modSelect").value = email;
+        fillModifyForm(email);
+        switchView("modifyMember");
+      });
+    });
+  }
+
+  function openMemberProfileModal(email) {
+    const m = cachedMembers.find(x => String(x.email || "").toLowerCase() === String(email || "").toLowerCase());
+    if (!m) return;
+    activeProfileMember = m;
+
+    const initial = escapeHtml((m.name || "M").trim().charAt(0).toUpperCase());
+    const avatarHtml = m.photoUrl
+      ? `<img src="${escapeHtml(m.photoUrl)}" alt="${escapeHtml(m.name)}" onerror="this.parentElement.textContent='${initial}'">`
+      : initial;
+    const active = String(m.status || "Active").toLowerCase() === "active";
+    const assignments = getMemberAssignments(m.email);
+
+    const assignmentsHtml = assignments.length
+      ? `<div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Programme</th>
+                <th>Assigned Role</th>
+                <th>Work Distribution</th>
+                <th>Doc Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${assignments.map(a => `<tr>
+                <td><strong>${escapeHtml(a.program)}</strong></td>
+                <td>${escapeHtml(a.role)}</td>
+                <td>${escapeHtml(a.work)}</td>
+                <td><span class="badge">${escapeHtml(a.docStatus)}</span></td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`
+      : '<div class="hint" style="padding:8px 0">No programme assignments found for this member.</div>';
+
+    $("memberProfileModalBody").innerHTML = `
+      <div class="profile-hero">
+        <div class="profile-hero-avatar">${avatarHtml}</div>
+        <div>
+          <h4>${escapeHtml(m.name)}</h4>
+          <p>${escapeHtml(m.email)}</p>
+          <p><span class="badge ${active ? "" : "inactive"}">${escapeHtml(m.status || "Active")}</span> &nbsp; <b>${escapeHtml(m.role)}</b></p>
+        </div>
+      </div>
+
+      <div class="profile-detail-grid">
+        <div class="profile-detail-item"><small>Father's Name</small><b>${escapeHtml(m.fatherName || "—")}</b></div>
+        <div class="profile-detail-item"><small>Mobile Number</small><b>${escapeHtml(m.mobile || "—")}</b></div>
+        <div class="profile-detail-item"><small>Date of Birth</small><b>${escapeHtml(m.dob || "—")}</b></div>
+        <div class="profile-detail-item"><small>Highest Qualification</small><b>${escapeHtml(m.qualification || "—")}</b></div>
+        <div class="profile-detail-item"><small>Hobby</small><b>${escapeHtml(m.hobby || "—")}</b></div>
+        <div class="profile-detail-item full"><small>Residential Address</small><b>${escapeHtml(m.address || "—")}</b></div>
+      </div>
+
+      <div class="assign-section-title">Programme Assignments (${assignments.length})</div>
+      ${assignmentsHtml}
+    `;
+
+    $("memberProfileModal").classList.add("open");
+  }
+
+  function printActiveMemberProfile() {
+    if (!activeProfileMember) return;
+    const m = activeProfileMember;
+    const assignments = getMemberAssignments(m.email);
+    const printWin = window.open("", "_blank", "width=820,height=900");
+    if (!printWin) {
+      alert("Please allow pop-ups in your browser to print the member profile.");
+      return;
+    }
+
+    const assignRows = assignments.length
+      ? assignments.map((a, i) => `<tr>
+          <td>${i + 1}</td>
+          <td><b>${escapeHtml(a.program)}</b></td>
+          <td>${escapeHtml(a.role)}</td>
+          <td>${escapeHtml(a.work)}</td>
+          <td>${escapeHtml(a.docStatus)}</td>
+        </tr>`).join("")
+      : '<tr><td colspan="5" style="text-align:center;color:#6e8074">No programme assignments recorded.</td></tr>';
+
+    const photoHtml = m.photoUrl
+      ? `<img src="${escapeHtml(m.photoUrl)}" style="width:90px;height:90px;border-radius:50%;object-fit:cover;border:2px solid #0d3522">`
+      : `<div style="width:90px;height:90px;border-radius:50%;border:2px solid #0d3522;background:#eaf4ec;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#0d3522">${escapeHtml((m.name || "M").charAt(0).toUpperCase())}</div>`;
+
+    printWin.document.write(`<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>${escapeHtml(m.name)} — Member Profile</title>
+  <style>
+    @page { size: A4 portrait; margin: 14mm; }
+    body { font-family: Arial, sans-serif; color: #163022; margin: 0; font-size: 10pt; }
+    .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0d3522; padding-bottom: 10px; margin-bottom: 16px; }
+    .head h1 { margin: 0; font-size: 18pt; color: #0d3522; }
+    .head small { color: #4d6556; font-size: 8.5pt; }
+    .hero { display: flex; align-items: center; gap: 18px; background: #f3f8f3; border: 1px solid #cfe2d3; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    .hero h2 { margin: 0 0 4px; font-size: 15pt; color: #0d3522; }
+    .hero p { margin: 2px 0; font-size: 9.5pt; color: #365041; }
+    h3 { font-size: 10.5pt; text-transform: uppercase; letter-spacing: .5px; color: #0d3522; margin: 14px 0 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.2pt; margin-bottom: 16px; }
+    th, td { border: 1px solid #6e8d77; padding: 7px 9px; text-align: left; }
+    th { background: #e3f0e5; color: #0d3522; font-weight: 800; width: 28%; }
+    table.assign th { width: auto; background: #0d3522; color: #fff; }
+    .foot { margin-top: 26px; display: flex; justify-content: space-between; font-size: 8.5pt; color: #526b59; }
+    @media print { .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <h1>VIDYANAGAR PROYAAS</h1>
+      <small>Regd. No: 190202245-2023 | Est: 2013 | Vill: Moukhali, South 24 Parganas - 743503</small>
+    </div>
+    <div style="text-align:right"><b>MEMBER PROFILE</b><br><small>Printed: ${new Date().toLocaleDateString("en-IN")}</small></div>
+  </div>
+  <div class="hero">
+    ${photoHtml}
+    <div>
+      <h2>${escapeHtml(m.name)}</h2>
+      <p><b>Email:</b> ${escapeHtml(m.email)}</p>
+      <p><b>Portal Role:</b> ${escapeHtml(m.role)} &nbsp;|&nbsp; <b>Status:</b> ${escapeHtml(m.status || "Active")}</p>
+    </div>
+  </div>
+  <h3>Personal Details</h3>
+  <table>
+    <tr><th>Father's Name</th><td>${escapeHtml(m.fatherName || "—")}</td></tr>
+    <tr><th>Mobile Number</th><td>${escapeHtml(m.mobile || "—")}</td></tr>
+    <tr><th>Date of Birth</th><td>${escapeHtml(m.dob || "—")}</td></tr>
+    <tr><th>Highest Qualification</th><td>${escapeHtml(m.qualification || "—")}</td></tr>
+    <tr><th>Hobby</th><td>${escapeHtml(m.hobby || "—")}</td></tr>
+    <tr><th>Residential Address</th><td>${escapeHtml(m.address || "—")}</td></tr>
+  </table>
+  <h3>Programme Assignments (${assignments.length})</h3>
+  <table class="assign">
+    <thead><tr><th style="width:32px">#</th><th>Programme</th><th>Role</th><th>Work Distribution</th><th>Doc Status</th></tr></thead>
+    <tbody>${assignRows}</tbody>
+  </table>
+  <div class="foot">
+    <span>Vidyanagar Proyaas · Admin Control Portal</span>
+    <span>Authorised Signatory</span>
+  </div>
+  <script>window.onload = function(){ window.print(); };<\/script>
+</body>
+</html>`);
+    printWin.document.close();
+  }
+
+  $("memberSearchInput").addEventListener("input", renderMembersTable);
+  $("clearMemberSearchBtn").addEventListener("click", () => {
+    $("memberSearchInput").value = "";
+    renderMembersTable();
+  });
+  $("closeMemberModalBtn").addEventListener("click", () => {
+    $("memberProfileModal").classList.remove("open");
+  });
+  $("memberProfileModal").addEventListener("click", e => {
+    if (e.target === $("memberProfileModal")) {
+      $("memberProfileModal").classList.remove("open");
+    }
+  });
+  $("printMemberModalBtn").addEventListener("click", printActiveMemberProfile);
+
   async function loadAdminData() {
     showGlobalError("");
     try {
@@ -1618,43 +1943,12 @@
       $("modSelect").innerHTML = '<option value="">Choose a member…</option>' +
         cachedMembers.map(m => `<option value="${escapeHtml(m.email)}">${escapeHtml(m.name)} (${escapeHtml(m.email)})</option>`).join("");
 
-      $("membersTableBody").innerHTML = cachedMembers.length
-        ? cachedMembers.map(m => {
-            const active = String(m.status || "Active").toLowerCase() === "active";
-            const initial = escapeHtml((m.name || "M").trim().charAt(0).toUpperCase());
-            const avatarHtml = m.photoUrl
-              ? `<div class="member-avatar"><img src="${escapeHtml(m.photoUrl)}" alt="${escapeHtml(m.name)}" onerror="this.parentElement.textContent='${initial}'"></div>`
-              : `<div class="member-avatar">${initial}</div>`;
-            return `<tr>
-              <td><div class="member-cell">${avatarHtml}<strong>${escapeHtml(m.name)}</strong></div></td>
-              <td>${escapeHtml(m.fatherName || "—")}</td>
-              <td>${escapeHtml(m.qualification || "—")}</td>
-              <td>${escapeHtml(m.hobby || "—")}</td>
-              <td>${escapeHtml(m.address || "—")}</td>
-              <td>${escapeHtml(m.email)}</td>
-              <td>${escapeHtml(m.role)}</td>
-              <td><span class="badge ${active ? "" : "inactive"}">${escapeHtml(m.status || "Active")}</span></td>
-              <td><button class="mini-btn" type="button" data-edit-email="${escapeHtml(m.email)}">Edit</button></td>
-            </tr>`;
-          }).join("")
-        : '<tr><td colspan="9" class="hint">No members found in the Admin sheet.</td></tr>';
-
-      document.querySelectorAll("[data-edit-email]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const email = btn.getAttribute("data-edit-email");
-          const memberMenu = $("menu-members");
-          memberMenu.classList.add("open");
-          memberMenu.querySelector(".menu-toggle").setAttribute("aria-expanded", "true");
-          $("modSelect").value = email;
-          fillModifyForm(email);
-          switchView("modifyMember");
-        });
-      });
+      renderMembersTable();
     } catch (err) {
       showGlobalError(err.message);
       $("programList").innerHTML = '<span class="hint">Unable to load programmes.</span>';
       $("ledgerList").innerHTML = '<span class="hint">Unable to load ledgers.</span>';
-      $("membersTableBody").innerHTML = `<tr><td colspan="9" class="hint">${escapeHtml(err.message)}</td></tr>`;
+      $("membersTableBody").innerHTML = `<tr><td colspan="10" class="hint">${escapeHtml(err.message)}</td></tr>`;
       if (/session|expired/i.test(err.message)) {
         sessionStorage.clear();
         location.replace("Index.html");
@@ -1670,6 +1964,7 @@
     $("modName").value = m.name || "";
     $("modFatherName").value = m.fatherName || "";
     $("modEmail").value = m.email || "";
+    $("modMobile").value = m.mobile || "";
     $("modStatus").value = m.status || "Active";
     $("modDob").value = m.dob || "";
     $("modQualification").value = m.qualification || "";
@@ -1827,6 +2122,7 @@
           name: $("addName").value.trim(),
           fatherName: $("addFatherName").value.trim(),
           email: $("addEmail").value.trim(),
+          mobile: $("addMobile").value.trim(),
           role: $("addRole").value,
           status: $("addStatus").value,
           dob: $("addDob").value,
@@ -1871,6 +2167,7 @@
           name: $("modName").value.trim(),
           fatherName: $("modFatherName").value.trim(),
           email: $("modEmail").value.trim(),
+          mobile: $("modMobile").value.trim(),
           role: roleValue,
           status: $("modStatus").value,
           dob: $("modDob").value,
