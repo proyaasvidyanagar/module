@@ -1164,9 +1164,12 @@
         <h3 id="memberModalTitle">Member Profile &amp; Assignments</h3>
       </div>
       <div class="modal-body" id="memberProfileModalBody"></div>
-      <div style="padding:0 22px 20px;display:flex;justify-content:flex-end;gap:10px">
+            <div style="padding:0 22px 20px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
         <button class="btn-cancel" id="closeMemberModalBtn" type="button">Close</button>
+        <button class="btn-confirm" id="downloadIdCardBtn" type="button" style="background:linear-gradient(105deg,#8d6e28,#b99a52)">🪪 Share / Download ID Card</button>
         <button class="btn-confirm" id="printMemberModalBtn" type="button">🖨 Print Profile</button>
+      </div>
+
       </div>
     </div>
   </div>
@@ -1843,6 +1846,258 @@
 </html>`);
     printWin.document.close();
   }
+    async function generateShareableIdCardPng() {
+    if (!activeProfileMember) {
+      alert("Please open a member profile first.");
+      return;
+    }
+
+    const btn = $("downloadIdCardBtn");
+    const originalText = btn ? btn.textContent : "";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Generating ID Card…";
+    }
+
+    try {
+      const m = activeProfileMember;
+      const canvas = document.createElement("canvas");
+      canvas.width = 960;
+      canvas.height = 600;
+      const ctx = canvas.getContext("2d");
+
+      // Card background & outer border
+      ctx.fillStyle = "#f7fbf7";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#0d3522";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, canvas.width - 10, canvas.height - 10);
+
+      // Header bar
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, 0);
+      grad.addColorStop(0, "#0d3522");
+      grad.addColorStop(1, "#246b47");
+      ctx.fillStyle = grad;
+      ctx.fillRect(10, 10, canvas.width - 20, 130);
+
+      // Gold accent stripe
+      ctx.fillStyle = "#b99a52";
+      ctx.fillRect(10, 140, canvas.width - 20, 10);
+
+      // Circular logo.png in header (with VP fallback)
+      const logoX = 88, logoY = 75, logoR = 46;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(logoX, logoY, logoR, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.clip();
+
+      const drawLogoFallback = () => {
+        ctx.fillStyle = "#0d3522";
+        ctx.font = "900 30px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("VP", logoX, logoY + 2);
+      };
+
+           let logoSrc = "";
+      try {
+        const logoRes = await api("getLogoDataUrl");
+        if (logoRes && logoRes.logoDataUrl) logoSrc = logoRes.logoDataUrl;
+      } catch (e) {
+        console.warn("Logo fetch skipped:", e.message);
+      }
+
+      if (logoSrc) {
+        await new Promise(resolve => {
+          const logoImg = new Image();
+          logoImg.onload = () => {
+            try {
+              ctx.drawImage(logoImg, logoX - logoR, logoY - logoR, logoR * 2, logoR * 2);
+            } catch (e) {
+              drawLogoFallback();
+            }
+            resolve();
+          };
+          logoImg.onerror = () => {
+            drawLogoFallback();
+            resolve();
+          };
+          logoImg.src = logoSrc;
+        });
+      } else {
+        drawLogoFallback();
+      }
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(logoX, logoY, logoR, 0, Math.PI * 2);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Organization header text
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "900 40px Arial, sans-serif";
+      ctx.fillText("VIDYANAGAR PROYAAS", 156, 70);
+      ctx.fillStyle = "#d8ede0";
+      ctx.font = "600 20px Arial, sans-serif";
+      ctx.fillText("OFFICIAL IDENTITY CARD  |  Regd. No: 190202245-2023", 156, 108);
+
+      // Top-right Member Photo frame
+      const cx = 795, cy = 285, r = 96;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fillStyle = "#e2efe5";
+      ctx.fill();
+      ctx.clip();
+
+      const drawInitial = () => {
+        ctx.fillStyle = "#0d3522";
+        ctx.font = "900 72px Arial, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText((m.name || "M").trim().charAt(0).toUpperCase(), cx, cy + 4);
+      };
+
+      // Always fetch base64 data URL from backend to avoid CORS/tainted canvas
+      let imgSrc = "";
+      if (m.photoUrl) {
+        try {
+          const res = await api("getMemberPhotoDataUrl", { photoUrl: m.photoUrl });
+          if (res && res.photoDataUrl && res.photoDataUrl.startsWith("data:image/")) {
+            imgSrc = res.photoDataUrl;
+          }
+        } catch (e) {
+          console.warn("Photo fetch skipped:", e.message);
+        }
+      }
+
+      if (imgSrc && imgSrc.startsWith("data:image/")) {
+
+        await new Promise(resolve => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+            } catch (e) {
+              drawInitial();
+            }
+            resolve();
+          };
+          img.onerror = () => { drawInitial(); resolve(); };
+          img.src = imgSrc;
+        });
+      } else {
+        drawInitial();
+      }
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.strokeStyle = "#0d3522";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+
+      // Role pill below photo
+      const roleText = String(m.role || "Member").slice(0, 28);
+      ctx.fillStyle = "#e2efe5";
+      ctx.fillRect(675, 404, 240, 44);
+      ctx.strokeStyle = "#0d3522";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(675, 404, 240, 44);
+      ctx.fillStyle = "#0d3522";
+      ctx.font = "800 18px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(roleText, cx, 426);
+
+      // Left details: Name, Role, Mobile Number
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+
+      ctx.fillStyle = "#4d6556";
+      ctx.font = "700 18px Arial, sans-serif";
+      ctx.fillText("NAME", 48, 228);
+      ctx.fillStyle = "#0b2b1c";
+      ctx.font = "900 34px Arial, sans-serif";
+      ctx.fillText(String(m.name || "—").slice(0, 28), 48, 270);
+
+      ctx.fillStyle = "#4d6556";
+      ctx.font = "700 18px Arial, sans-serif";
+      ctx.fillText("ROLE", 48, 330);
+      ctx.fillStyle = "#174f37";
+      ctx.font = "800 25px Arial, sans-serif";
+      ctx.fillText(String(m.role || "Member").slice(0, 34), 48, 366);
+
+      ctx.fillStyle = "#4d6556";
+      ctx.font = "700 18px Arial, sans-serif";
+      ctx.fillText("MOBILE NUMBER", 48, 424);
+      ctx.fillStyle = "#0b2b1c";
+      ctx.font = "800 26px Arial, sans-serif";
+      ctx.fillText(String(m.mobile || "—"), 48, 460);
+
+      // Footer with Address & Contact Details
+      ctx.fillStyle = "#0d3522";
+      ctx.fillRect(10, 508, canvas.width - 20, 82);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 18px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Vill: Moukhali, P.O: Charashyamdas, South 24 Parganas - 743503", canvas.width / 2, 540);
+      ctx.fillStyle = "#d8ede0";
+      ctx.font = "600 17px Arial, sans-serif";
+      ctx.fillText("Email: proyaasvidyanagar@gmail.com  |  Mobile: 8013785792 / 8981161246", canvas.width / 2, 570);
+
+      const safeFile = String(m.name || "Member").replace(/[^a-z0-9_-]/gi, "_");
+      const filename = "VP_ID_Card_" + safeFile + ".png";
+
+      // Export cleanly
+      const dataUrl = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      // Optional native share on mobile if supported
+      if (navigator.canShare && canvas.toBlob) {
+        canvas.toBlob(async blob => {
+          if (!blob) return;
+          const file = new File([blob], filename, { type: "image/png" });
+          if (navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                files: [file],
+                title: "Vidyanagar Proyaas Identity Card",
+                text: m.name + " — " + m.role
+              });
+            } catch (e) {}
+          }
+        }, "image/png");
+      }
+    } catch (err) {
+      alert("Could not generate ID Card: " + (err && err.message ? err.message : err));
+      console.error(err);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = originalText || "🪪 Share / Download ID Card";
+      }
+    }
+  }
+
+  if ($("downloadIdCardBtn")) {
+    $("downloadIdCardBtn").addEventListener("click", generateShareableIdCardPng);
+  }
+
 
   $("memberSearchInput").addEventListener("input", renderMembersTable);
   $("clearMemberSearchBtn").addEventListener("click", () => {
